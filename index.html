@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beautyfest Suryatokoku - Kupon, Scanner, Dashboard & Lucky Draw</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6.6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- SheetJS (xlsx) untuk Export dan Import Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            display: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            nusantaraRed: '#f43f5e',
+            nusantaraGold: '#f59e0b',
+            nusantaraNavy: '#1e293b',
+            nusantaraCream: '#fffbf7',
+            nusantaraPink: '#fff1f2',
+            brand: {
+              pink: {
+                light: '#FFD1E6',
+                DEFAULT: '#FF64B4',
+                dark: '#E03D93',
+              },
+              purple: {
+                light: '#E6D5FF',
+                DEFAULT: '#9F55FF',
+                dark: '#7A22E5',
+              }
+            }
+          },
+          boxShadow: {
+            'premium': '0 12px 40px -12px rgba(244, 63, 94, 0.12)',
+            'cute': '0 10px 25px -5px rgba(244, 63, 94, 0.12), 0 8px 10px -6px rgba(244, 63, 94, 0.04)',
+            'button': '0 8px 24px -6px rgba(244, 63, 94, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.03); }
+    ::-webkit-scrollbar-thumb { background: #fecdd3; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #fda4af; }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23f43f5e'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 14px;
+      padding-right: 40px !important;
+    }
+    select:disabled {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23cbd5e1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+    }
+
+    .slide-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .btn-active:active { transform: scale(0.96); filter: brightness(0.96); }
+
+    .clean-draw-card {
+      background-color: #ffffff;
+      border: 1px solid #f3e8ff;
+      box-shadow: 0 10px 25px -5px rgba(217, 70, 239, 0.06), 0 8px 10px -6px rgba(168, 85, 247, 0.03);
+    }
+    .clean-slot-box {
+      background: linear-gradient(135deg, #fdf4ff 0%, #ffffff 50%, #fff1f2 100%);
+      border: 2px solid #e9d5ff;
+    }
+    :root {
+      --berry: #972650;
+      --ink: #461b3b;
+      --line: #efd8e5;
+      --paper: #fffafd;
+      --lift: 0 20px 48px -24px #8e366f55;
+    }
+
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 0%, #f8d9ef, transparent 35rem),
+        radial-gradient(ellipse at 100% 10%, #eaddfc, transparent 38rem),
+        var(--paper);
+    }
+
+    body h1, body h2, body h3, .festival-title {
+      font-family: Quicksand, "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+    }
+
+    #pageDaftar, #pageSetting { padding-block: clamp(1.25rem, 4vw, 3.5rem); }
+    #pageDaftar { max-width: 30rem; }
+    #wrapperFormDaftar { border-radius: 1.75rem; }
+    #wrapperFormDaftar, #wrapperTicketView, #drawDateForm,
+    .clean-draw-card {
+      border: 1px solid var(--line);
+      box-shadow: var(--lift);
+    }
+
+    .festival-banner { position: relative; overflow: hidden; background: #fce5f3; }
+    .festival-banner img { position: relative; width: 100%; }
+    .festival-banner img[hidden] { display: none; }
+    .festival-banner:has(img[hidden]) .festival-fallback { display: grid; }
+    .festival-fallback {
+      display: none;
+      position: relative;
+      isolation: isolate;
+      align-content: center;
+      justify-items: center;
+      gap: .3rem;
+      min-height: clamp(12rem, 30vw, 19rem);
+      padding: 1.5rem;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 60%, #fff7eb, transparent 55%),
+                  linear-gradient(115deg, #fcc8df, #ffe2ed 45%, #e7d5ff);
+    }
+    .festival-fallback::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 12px;
+      border: 1px dashed #ac4b8570;
+      border-radius: 1.75rem 1.75rem .9rem .9rem;
+      pointer-events: none;
+    }
+    .festival-sparkle { position: absolute; color: #a74b82; font-size: clamp(1.5rem, 6vw, 3rem); }
+    .festival-sparkle:first-child { left: 10%; top: 16%; transform: rotate(-14deg); }
+    .festival-sparkle:nth-child(2) { right: 10%; bottom: 16%; transform: rotate(14deg); }
+    .festival-title { font-size: clamp(2.75rem, 9vw, 5rem); line-height: .98; font-weight: 800; letter-spacing: -.07em; }
+    .festival-brand { color: var(--berry); font-size: .8rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .festival-date { margin-top: .55rem; border-radius: 999px; background: #fff9; padding: .35rem .75rem; font-size: .8rem; font-weight: 800; }
+
+    #formPendaftaran { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1rem, 4vw, 2rem); }
+    .registration-heading { margin: 0; font-size: clamp(1.55rem, 5vw, 2.15rem); font-weight: 800; letter-spacing: -.035em; }
+    #formPendaftaran label, #formPendaftaran legend { color: var(--ink); }
+    #formPendaftaran :is(input:not([type=checkbox]):not([type=hidden]), select),
+    #drawDateForm input {
+      color: var(--ink);
+      background-color: var(--paper);
+      border-color: var(--line);
+      min-width: 0;
+      min-height: 44px;
+      font-size: 1rem;
+    }
+    #formPendaftaran select { padding-right: 1.45rem !important; background-position: right .38rem center; background-size: .85rem; }
+    #formPendaftaran select:disabled { background-color: #f3edf2; color: #685969; opacity: 1; }
+    #formPendaftaran input::placeholder { color: #776273; }
+    #formPendaftaran :is(.text-slate-400,.text-slate-500),
+    #pageDaftar #wrapperTicketView .text-slate-400,
+    #pageUndian .text-slate-400, #pageDatabase .text-slate-400 { color: #72566e; }
+    #formPendaftaran fieldset { min-width: 0; }
+    #formPendaftaran label:has(input[name=favoriteBrands]) { background: var(--paper); border-color: var(--line); min-height: 44px; overflow-wrap: anywhere; }
+    #formPendaftaran label:has(input[name=favoriteBrands]:checked) { background: #f9ddeb; border-color: #b84e80; }
+    #formPendaftaran a.btn-active { min-height: 44px; min-width: 52px; display: inline-flex; align-items: center; justify-content: center; }
+    #btnDaftar:not(:disabled), #drawDateForm button[type=submit], #btnStartDraw {
+      background: linear-gradient(105deg, #a82b61, #7439a7);
+      color: white;
+      min-height: 48px;
+    }
+    #btnDaftar:disabled { background: #f0e7ee; color: #715e70; }
+    #drawDateForm h2 { font-size: 1.75rem; }
+    #drawDateForm button, #pageDatabase :is(button,label.btn-active) { min-height: 44px; }
+    #pageDatabase thead { background: #f9e8f2; }
+    #dashboardTableBody tr:nth-child(even) { background: #fff8fc; }
+    body:has(#pageDatabase:not(.hidden)) > footer { display: none; }
+    #pageDatabase:not(.hidden) { display: flex; flex-direction: column; min-height: 0; }
+    nav a[aria-current="page"] { background: #f9ddeb; color: #9f315e; }
+    #databaseTableScroll { overflow-x: auto; }
+    #pageDatabase table { width: 100%; table-layout: auto; }
+    #pageDatabase :is(th, td) {
+      padding: .35rem .5rem;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    #pageDatabase tbody tr { height: 46px; }
+    #pageDatabase td button { min-height: 32px; }
+    #pageDatabase td[colspan] { height: 46px; }
+    #pageDatabase .database-brand-column { width: 20%; }
+    #pageDatabase td:is(:nth-child(4), :nth-child(n+8):nth-child(-n+11)),
+    #pageDatabase td[data-label="Brand Favorit"] { white-space: normal; }
+    #pageDatabase .database-brand-list { display: flex; flex-wrap: wrap; gap: .15rem .35rem; }
+    #pageDatabase .database-brand-list > li:not(:last-child)::after { content: ","; }
+    #pageDatabase td a { display: inline; }
+    @media (max-width: 900px) {
+      #pageDatabase :is(table, thead, tbody, tr) { display: block; width: 100%; }
+      #pageDatabase thead th:not(:first-child) { display: none; }
+      #pageDatabase thead th:first-child { width: auto; text-align: left; padding-inline: .75rem; }
+      #pageDatabase .database-mobile-select { display: inline; margin-left: .375rem; }
+      #pageDatabase tbody tr { height: auto; padding: .375rem .75rem; }
+      #pageDatabase tbody td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(0, 6.75rem) minmax(0, 1fr);
+        align-items: center;
+        gap: .5rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+      }
+      #pageDatabase tbody td[data-label]::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #72566e;
+      }
+      #pageDatabase tbody td[colspan] { display: block; height: auto; white-space: normal; }
+      #pageDatabase tbody td:last-child div { justify-content: flex-start; }
+      #pageDatabase tbody td button { min-width: 44px; min-height: 44px; }
+      #pageDatabase td[data-label="Brand Favorit"] { align-items: start; }
+    }
+
+    #pageUndian { background: transparent; }
+    #pageUndian main > div { min-width: 0; }
+    .clean-slot-box {
+      background: radial-gradient(ellipse at 50% 45%, #fff, transparent 65%), linear-gradient(130deg,#f8dcec,#ede2fc);
+      border: 2px dashed #cb97c9;
+    }
+    #displayNumber { font-size: clamp(1.65rem, 6vw, 4.35rem); letter-spacing: .045em; }
+    #displayName { white-space: normal; overflow-wrap: anywhere; }
+
+    :is(button, a, input, select):focus-visible {
+      outline: 2px solid #7639a3;
+      outline-offset: 3px;
+    }
+
+    #formPendaftaran { padding: clamp(1rem, 5vw, 1.5rem); }
+    #formPendaftaran > * { min-width: 0; }
+    #formPendaftaran :is(input:not([type=checkbox]):not([type=hidden]), select) { min-height: 48px; }
+    #formPendaftaran label:has(#checkSosmed) { min-height: 48px; }
+
+    .registration-heading { display: flex; align-items: center; gap: .55rem; }
+    .registration-sparkle {
+      display: inline-block;
+      flex: none;
+      color: #ad3971;
+      font-size: .8em;
+      animation: registration-twinkle 1.4s ease-in-out 2;
+    }
+    .festival-fallback .festival-sparkle {
+      animation: registration-twinkle 1.6s ease-in-out 2;
+    }
+    .festival-fallback .festival-sparkle:nth-child(2) { animation-delay: .35s; }
+    #formPendaftaran label:has(input[name=favoriteBrands]) {
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    #formPendaftaran label:has(input[name=favoriteBrands]:checked) {
+      animation: registration-pop .28s ease-out;
+    }
+
+    @keyframes registration-twinkle {
+      0%, 100% { scale: 1; opacity: 1; }
+      50% { scale: 1.22; opacity: .65; }
+    }
+    @keyframes registration-pop {
+      0%, 100% { scale: 1; }
+      55% { scale: 1.035; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #pageDaftar, #pageDaftar .registration-sparkle,
+      #pageDaftar .festival-sparkle,
+      #formPendaftaran label:has(input[name=favoriteBrands]:checked) {
+        animation: none;
+      }
+    }
+    @media (max-width: 479px) {
+      #wrapperFormDaftar { border-radius: 1.55rem; }
+      #formPendaftaran :is(#selectTanggal,#selectBulan,#selectTahun) { padding-left: .45rem; }
+      #pageUndian .clean-slot-box { padding-inline: .5rem; }
+      #pageUndian .grid.grid-cols-3 { gap: .35rem; }
+      #pageUndian .grid.grid-cols-3 > div { padding-inline: .25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    @media (max-width: 639px) {
+      :is(#pageDaftar, #pagePublicDashboard, #pageDatabase, #pageSetting, #pageUndian) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      nav[aria-label="Navigasi utama"] a { min-height: 44px; }
+      :is(#formPendaftaran, #pageDatabase, #drawDateForm) :is(input:not([type="checkbox"]):not([type="hidden"]), select, textarea) {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 16px;
+      }
+      #wrapperTicketView .flex.justify-between { gap: .5rem; }
+      #pageUndian main { gap: 1rem; }
+      #pageUndian .clean-slot-box { min-height: 11rem; padding-block: 1rem; }
+      #winnersListContainer { max-height: none; overflow: visible; }
+      #winnersListContainer .truncate { white-space: normal; overflow-wrap: anywhere; }
+      :is(div[id$="Modal"], #dashboardAuthOverlay).fixed > div {
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+      }
+      :is(div[id$="Modal"], #dashboardAuthOverlay).fixed :is(input:not([type="checkbox"]), select) { font-size: 16px; }
+    }
+
+    #pagePublicDashboard {
+      --summary-ink: #2f2141;
+      --summary-muted: #72566e;
+      --summary-accent: #77369f;
+      --summary-line: #ead9f0;
+      width: 100%;
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: clamp(.75rem, 3vw, 2.5rem);
+      color: var(--summary-ink);
+    }
+    .fest-summary-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      background: #fffcff;
+      border: 1px solid var(--summary-line);
+      border-radius: 1.5rem;
+      box-shadow: 0 22px 60px #713b9014;
+      overflow: hidden;
+    }
+    .fest-summary-heading p, .fest-summary-panel > p {
+      margin-top: .25rem;
+      font-size: .8rem;
+      color: var(--summary-muted);
+    }
+    #pagePublicDashboard #publicDashboardFilters {
+      display: block;
+      width: 100%;
+      margin-top: .4rem;
+    }
+    .fest-summary-period-filter { max-width: 22rem; margin-bottom: 1.25rem; }
+    .fest-summary-period-label { display: block; font-size: .8rem; font-weight: 800; }
+    .fest-summary-period-label span { font-weight: 600; color: var(--summary-muted); }
+    #publicDashboardTopBrands .fest-summary-row:first-child dd { font-size: 1.2rem; }
+    #publicDashboardFilters, #refreshPublicDashboard {
+      min-height: 44px;
+      padding: .55rem .75rem;
+      border: 1px solid #e7cdeb;
+      border-radius: .75rem;
+      font-weight: 800;
+      font-size: .8rem;
+      background: #fff9fd;
+      color: var(--summary-accent);
+    }
+    #pagePublicDashboard button:disabled { opacity: .65; cursor: wait; }
+    .fest-summary-main { min-width: 0; padding: clamp(1rem, 3vw, 2.2rem); }
+    .fest-summary-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .fest-summary-heading h1 { font-size: clamp(1.5rem, 3vw, 2.45rem); font-weight: 900; line-height: 1.1; letter-spacing: -.035em; margin-top: .35rem; }
+    #publicDashboardStatus:not(:empty) { padding: 1rem 0; color: var(--summary-muted); }
+    #publicDashboardData:not(.hidden) { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    #publicDashboardTotals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .65rem; }
+    .fest-summary-stat { background: #fcf0fa; border-top: 3px solid #cf62ac; border-radius: .75rem; padding: .875rem; }
+    .fest-summary-stat dd { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.2; margin-top: .25rem; }
+    .fest-summary-panels { display: grid; gap: 1rem; align-items: start; }
+    .fest-summary-panel { min-width: 0; border: 1px solid var(--summary-line); border-radius: 1rem; padding: clamp(.875rem, 2vw, 1.3rem); background: white; }
+    .fest-summary-panel h2 { font-size: 1.05rem; font-weight: 900; }
+    #publicDashboardGenerations, #publicDashboardRegions, #publicDashboardBrands { margin-top: .65rem; }
+    .fest-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .75rem; align-items: baseline; padding: .58rem 0; }
+    .fest-summary-stat dt, .fest-summary-row dt { overflow-wrap: anywhere; color: var(--summary-muted); }
+    .fest-summary-stat dd, .fest-summary-row dd { color: var(--summary-accent); }
+    .fest-summary-row + .fest-summary-row, #publicDashboardRegions details + details { border-top: 1px solid var(--summary-line); }
+    .fest-summary-track { grid-column: 1 / -1; height: .42rem; border-radius: 3rem; background: #f3e6f5; overflow: hidden; }
+    .fest-summary-track span { display: block; height: 100%; background: linear-gradient(90deg, #e750a0, #9461db); border-radius: inherit; }
+    #publicDashboardRegions details { padding-inline: .25rem; }
+    #publicDashboardRegions summary { min-height: 44px; }
+    @media (min-width: 640px) {
+      #publicDashboardBrands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4rem; }
+      #publicDashboardBrands > :nth-child(2) { border-top: 0; }
+    }
+    @media (min-width: 1080px) {
+      .fest-summary-panels { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between selection:bg-rose-100 selection:text-rose-600">
+
+  <script>
+    const CONFIG = {
+      EVENT_NAME: "Beautyfest Suryatokoku",
+      BASE_URL: window.location.origin + window.location.pathname,
+      WHATSAPP_ADMIN: "628131310110",
+      SUPABASE_URL: "https://rnyhhodpnqsfxjxlrqgh.supabase.co", 
+      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJueWhob2RwbnFzZnhqeGxycWdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMzg5NDMsImV4cCI6MjExMDYxNDk0M30.z0dMx2-dow8Oreq0AU96DbGRgNpe-TKTMZO_7gWd9HA"
+    };
+
+    const supabaseClient = window.supabase ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+  </script>
+
+  <!-- ================= TOP NAVIGATION BAR (HASH ROUTING) ================= -->
+  <nav aria-label="Navigasi utama" hidden class="w-full bg-white/95 backdrop-blur-md border-b border-rose-100 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center justify-between gap-3">
+        <a href="#" class="font-extrabold text-sm text-slate-800">Suryatokoku Beauty Fest</a>
+      </div>
+      <div class="grid grid-cols-4 sm:flex gap-1">
+        <a href="#" id="navLinkDaftar" class="min-h-10 flex items-center justify-center px-1 sm:px-3 rounded-xl text-center text-xs font-bold text-slate-700 hover:bg-rose-50">Pendaftaran</a>
+        <a href="#database" id="navLinkDatabase" class="min-h-10 flex items-center justify-center px-1 sm:px-3 rounded-xl text-center text-xs font-bold text-slate-700 hover:bg-rose-50">Database</a>
+        <a href="#dashboard" id="navLinkDashboard" class="min-h-10 flex items-center justify-center px-1 sm:px-3 rounded-xl text-center text-xs font-bold text-slate-700 hover:bg-rose-50">Dashboard</a>
+        <a href="#undian" id="navLinkUndian" class="min-h-10 flex items-center justify-center px-1 sm:px-3 rounded-xl text-center text-xs font-bold text-slate-700 hover:bg-rose-50">Undian</a>
+      </div>
+    </div>
+  </nav>
+  <button id="adminSignOut" type="button" onclick="signOutAdmin()" class="hidden self-end mr-3 mt-1 px-2 py-1.5 text-xs font-bold text-rose-700" aria-label="Keluar akun admin">Keluar</button>
+
+    <div id="dashboardAuthOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md z-30 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-7 max-w-sm w-full shadow-2xl border border-rose-100 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center text-xl shadow-sm">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base text-slate-800">Masuk Admin Beauty Fest</h3>
+          <p class="text-xs text-slate-400 mt-0.5 font-semibold">Gunakan email dan kata sandi akun admin Supabase.</p>
+        </div>
+        <form onsubmit="handleDashboardLogin(event)" class="space-y-3">
+          <input type="email" id="inputDashboardEmail" aria-label="Email admin" placeholder="Email admin" autocomplete="username" required
+            class="w-full h-11 px-4 text-xs rounded-xl border border-rose-100 bg-rose-50/20">
+          <input autocomplete="current-password" type="password" id="inputDashboardPassword" aria-label="Kata sandi admin" placeholder="Kata Sandi Admin..." required
+            class="w-full h-11 px-4 text-xs rounded-xl border border-rose-100 bg-rose-50/20 focus:outline-none focus:ring-2 focus:ring-rose-200">
+          <p id="authErrorMsg" role="alert" class="hidden text-[11px] text-rose-500 font-bold"></p>
+          <button type="submit" class="btn-active w-full h-11 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl text-xs transition shadow-button">
+            Masuk
+          </button>
+        </form>
+        <a href="#" class="inline-block text-xs font-semibold text-rose-600">Kembali ke Pendaftaran</a>
+      </div>
+    </div>
+
+
+
+  <!-- ================= LOADING OVERLAY ================= -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6">
+    <div class="bg-white/95 rounded-3xl p-8 max-w-xs w-full text-center shadow-2xl border border-rose-100 flex flex-col items-center">
+      <div class="relative w-20 h-20 mb-4 flex items-center justify-center">
+        <div class="absolute inset-0 border-4 border-rose-100 rounded-full"></div>
+        <div class="absolute inset-0 border-4 border-t-rose-500 border-r-transparent rounded-full animate-spin"></div>
+        <i class="fa-solid fa-sparkles text-2xl text-rose-500"></i>
+      </div>
+      <h3 class="text-base font-extrabold text-slate-800 mb-1">Memproses Data</h3>
+      <p id="loadingText" class="text-xs text-slate-400 font-medium leading-relaxed">Menghubungkan ke server Supabase...</p>
+    </div>
+  </div>
+
+  <!-- ================= POPUP NOTIFIKASI ================= -->
+  <div id="customModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 transition-all border border-rose-50">
+      <div id="modalIconHeader" class="h-20 flex items-center justify-center text-white relative bg-rose-500">
+        <div id="modalIconWrapper" class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl">
+          <i id="modalIcon" class="fa-solid fa-circle-check"></i>
+        </div>
+      </div>
+      <div class="p-6 text-center">
+        <h3 id="modalTitle" class="text-base font-extrabold text-slate-800 mb-1.5">Pemberitahuan</h3>
+        <p id="modalMessage" class="text-xs text-slate-500 leading-relaxed mb-6 font-medium">Pesan notifikasi.</p>
+        <a id="modalContactAdmin" target="_blank" rel="noopener noreferrer" class="hidden btn-active mb-2 w-full h-11 items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hubungi Admin
+        </a>
+        <button id="modalBtnClose" onclick="closeCustomModal()" class="btn-active w-full h-11 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-2xl text-xs transition shadow-button">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= POPUP KONFIRMASI KUSTOM (GLOBAL) ================= -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2.25rem] w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-rose-100">
+      <div class="h-20 flex items-center justify-center text-white relative bg-gradient-to-r from-rose-500 to-rose-600 shadow-inner">
+        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+      <div class="p-6 text-center space-y-4">
+        <div>
+          <h3 id="confirmDialogTitle" class="text-base font-extrabold text-slate-800">Konfirmasi</h3>
+          <p id="confirmDialogMessage" class="text-xs text-slate-500 mt-1.5 font-medium leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button type="button" onclick="closeConfirmDialog()" class="btn-active w-full h-11 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-xs transition">
+            Batal
+          </button>
+          <button type="button" id="btnConfirmDialogAction" class="btn-active w-full h-11 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-2xl text-xs transition shadow-button">
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- 1. HALAMAN PENDAFTARAN & TIKET (#)                      -->
+  <!-- ======================================================= -->
+  <section id="pageDaftar" class="slide-up max-w-lg mx-auto w-full px-4 py-6 flex-grow">
+    
+    <!-- Wrapper Form Registrasi -->
+    <div id="wrapperFormDaftar" class="bg-white/95 rounded-[2.5rem] shadow-cute border border-rose-100/60 overflow-hidden">
+      <div class="festival-banner">
+        <img src="Baner.png" alt="Festival Belanja Beautyfest Suryatokoku" class="h-auto object-cover block" onerror="this.hidden=true">
+        <div class="festival-fallback">
+          <span class="festival-sparkle" aria-hidden="true">✦</span>
+          <span class="festival-sparkle" aria-hidden="true">✧</span>
+          <span class="festival-brand">Suryatokoku</span>
+          <strong class="festival-title">Beauty Fest</strong>
+          <span class="festival-date">10–13 Desember 2026</span>
+        </div>
+      </div>
+
+      <form id="formPendaftaran" onsubmit="handleRegistration(event)">
+        <h2 class="registration-heading">Daftar Undian <span class="registration-sparkle" aria-hidden="true">✦</span></h2>
+        <!-- Input Nama Lengkap -->
+        <div class="space-y-1.5">
+          <label for="inputNama" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Nama Lengkap <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="inputNama" required minlength="3" placeholder="Masukkan nama lengkap..."
+            class="w-full h-12 px-4 rounded-2xl border border-rose-100 bg-rose-50/20 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300">
+        </div>
+
+        <!-- Input Nomor WhatsApp -->
+        <div class="space-y-1.5">
+          <label for="inputWhatsapp" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Nomor WhatsApp <span class="text-rose-500">*</span>
+          </label>
+          <input type="tel" id="inputWhatsapp" required placeholder="Contoh: 081234567890"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+            class="w-full h-12 px-4 rounded-2xl border border-rose-100 bg-rose-50/20 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300">
+          <p class="text-[10px] text-slate-400 font-medium">Harus berawalan '08' dan minimal 10 digit.</p>
+        </div>
+
+        <fieldset class="space-y-2">
+          <legend class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tipe Pelanggan <span class="text-rose-500">*</span></legend>
+          <p class="text-xs text-slate-500">Pilih yang paling sesuai dengan tujuan belanja kamu di Beauty Fest.</p>
+          <div class="grid gap-2">
+            <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+              <input type="radio" name="tipePelanggan" value="Pelanggan Umum" required class="mt-0.5 accent-rose-500">
+              <span class="text-xs text-slate-600"><strong class="block text-slate-800">Pelanggan Umum</strong>Belanja untuk kebutuhan pribadi</span>
+            </label>
+            <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+              <input type="radio" name="tipePelanggan" value="Jastiper" required class="mt-0.5 accent-rose-500">
+              <span class="text-xs text-slate-600"><strong class="block text-slate-800">Jastiper</strong>Belanja berdasarkan titipan atau pesanan pelanggan</span>
+            </label>
+            <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+              <input type="radio" name="tipePelanggan" value="Reseller" required class="mt-0.5 accent-rose-500">
+              <span class="text-xs text-slate-600"><strong class="block text-slate-800">Reseller</strong>Belanja stok untuk dijual kembali</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Tanggal Lahir (Dropdowns) -->
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Tanggal Lahir <span class="text-rose-500">*</span>
+          </label>
+          <div class="grid grid-cols-[minmax(0,0.7fr)_minmax(0,1.55fr)_minmax(0,1fr)] gap-2">
+            <select id="selectTanggal" aria-label="Tanggal lahir" required class="h-12 px-3 rounded-2xl border border-rose-100 bg-rose-50/20 text-xs text-slate-700"></select>
+            <select id="selectBulan" aria-label="Bulan lahir" required class="h-12 px-2 rounded-2xl border border-rose-100 bg-rose-50/20 text-xs text-slate-700">
+              <option value="" disabled selected>Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <select id="selectTahun" aria-label="Tahun lahir" required class="h-12 px-3 rounded-2xl border border-rose-100 bg-rose-50/20 text-xs text-slate-700"></select>
+          </div>
+        </div>
+
+        <!-- Usia Otomatis -->
+        <div id="wrapperUsia" class="hidden bg-rose-50/50 p-3 rounded-2xl border border-rose-100 flex justify-between items-center text-xs">
+          <span class="text-slate-500 font-bold"><i class="fa-solid fa-clock-rotate-left mr-1 text-rose-500"></i> Usia Anda:</span>
+          <span id="labelUsia" class="font-extrabold text-rose-600 bg-white px-3 py-1 rounded-xl shadow-sm">-- Tahun</span>
+        </div>
+
+        <!-- Jenis Kelamin -->
+        <div class="space-y-1.5">
+          <label for="inputJenisKelamin" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Jenis Kelamin <span class="text-rose-500">*</span>
+          </label>
+          <select id="inputJenisKelamin" required class="w-full h-12 px-4 rounded-2xl border border-rose-100 bg-rose-50/20 text-sm">
+            <option value="" disabled selected>Pilih Jenis Kelamin</option>
+            <option value="Perempuan">Perempuan</option>
+            <option value="Laki-laki">Laki-laki</option>
+          </select>
+        </div>
+
+        <!-- Wilayah Domisili (Cascading) -->
+        <div class="space-y-3 pt-2 border-t border-rose-50">
+          <label class="block text-[11px] font-extrabold text-rose-500 uppercase tracking-widest">
+            <i class="fa-solid fa-map-pin mr-1"></i> Wilayah Domisili
+          </label>
+          <div class="space-y-2.5">
+            <select id="selectProvinsi" aria-label="Provinsi" onchange="onProvinsiChanged()" required class="w-full h-11 px-3.5 rounded-xl border border-rose-100 text-xs"></select>
+            <select id="selectKabupaten" aria-label="Kabupaten atau kota" onchange="onKabupatenChanged()" required disabled class="w-full h-11 px-3.5 rounded-xl border border-rose-100 text-xs disabled:bg-slate-50">
+              <option value="" disabled selected>Pilih Kabupaten/Kota</option>
+            </select>
+            <select id="selectKecamatan" aria-label="Kecamatan" onchange="onKecamatanChanged()" required disabled class="w-full h-11 px-3.5 rounded-xl border border-rose-100 text-xs disabled:bg-slate-50">
+              <option value="" disabled selected>Pilih Kecamatan</option>
+            </select>
+            <select id="selectKelurahan" aria-label="Desa atau kelurahan" required disabled class="w-full h-11 px-3.5 rounded-xl border border-rose-100 text-xs disabled:bg-slate-50">
+              <option value="" disabled selected>Pilih Desa/Kelurahan</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="pt-3 border-t border-rose-50">
+          <legend class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Brand Favorit <span class="text-rose-500">*</span></legend>
+          <p class="mb-2 text-xs text-slate-500">Pilih minimal 1 brand. Kamu boleh memilih semua.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="BNB" class="accent-rose-500">
+              <span>BNB</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="CBD" class="accent-rose-500">
+              <span>CBD</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Citra" class="accent-rose-500">
+              <span>Citra</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Dazzle Me" class="accent-rose-500">
+              <span>Dazzle Me</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Doremi" class="accent-rose-500">
+              <span>Doremi</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Dove" class="accent-rose-500">
+              <span>Dove</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Emina" class="accent-rose-500">
+              <span>Emina</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Facetology" class="accent-rose-500">
+              <span>Facetology</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Glad2glow" class="accent-rose-500">
+              <span>Glad2glow</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Glow &amp; Lovely" class="accent-rose-500">
+              <span>Glow &amp; Lovely</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Hanasui" class="accent-rose-500">
+              <span>Hanasui</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Herborist" class="accent-rose-500">
+              <span>Herborist</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Implora" class="accent-rose-500">
+              <span>Implora</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Izzi" class="accent-rose-500">
+              <span>Izzi</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Kahf" class="accent-rose-500">
+              <span>Kahf</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Labore" class="accent-rose-500">
+              <span>Labore</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Lavojoy" class="accent-rose-500">
+              <span>Lavojoy</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Lifebuoy" class="accent-rose-500">
+              <span>Lifebuoy</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Make Over" class="accent-rose-500">
+              <span>Make Over</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="OMG" class="accent-rose-500">
+              <span>OMG</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Pond&#x27;s" class="accent-rose-500">
+              <span>Pond&#x27;s</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Romano" class="accent-rose-500">
+              <span>Romano</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Safi" class="accent-rose-500">
+              <span>Safi</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Scora" class="accent-rose-500">
+              <span>Scora</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Sumber Ayu" class="accent-rose-500">
+              <span>Sumber Ayu</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Sunsilk" class="accent-rose-500">
+              <span>Sunsilk</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Vaseline" class="accent-rose-500">
+              <span>Vaseline</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Vitalis" class="accent-rose-500">
+              <span>Vitalis</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="Wardah" class="accent-rose-500">
+              <span>Wardah</span>
+            </label>
+            <label class="flex items-center gap-2 min-h-10 px-3 py-2 border border-rose-100 rounded-xl text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="favoriteBrands" value="YOU" class="accent-rose-500">
+              <span>YOU</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- SYARAT PENDAFTARAN (4 MEDIA SOSIAL) -->
+        <div class="pt-4 border-t border-rose-50 space-y-3">
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-800 uppercase flex items-center gap-1.5">
+              <i class="fa-solid fa-heart text-rose-500"></i> Lengkapi Syarat Pendaftaran
+            </h4>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Ketuk tombol di bawah dan ikuti media sosial resmi Suryatokoku:</p>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <!-- 1. TikTok Suryafluencers -->
+            <div class="p-3 border border-rose-100 rounded-2xl flex items-center justify-between bg-white">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center">
+                  <i class="fa-brands fa-tiktok"></i>
+                </div>
+                <div>
+                  <h5 class="font-extrabold text-slate-800 text-[11px]">Suryafluencers</h5>
+                  <p class="text-[9px] text-slate-400">@suryafluencers</p>
+                </div>
+              </div>
+              <a href="https://www.tiktok.com/@suryafluencers?_r=1&amp;_t=ZS-9BX9IaXCA6w" rel="noopener noreferrer" target="_blank" onclick="markSocialOpened('tiktok_sf')" id="btn_tiktok_sf"
+                class="btn-active bg-black hover:bg-slate-800 text-white text-[11px] font-bold py-1.5 px-3.5 rounded-xl">Follow</a>
+            </div>
+
+            <!-- 2. Facebook Suryatokoku.id -->
+            <div class="p-3 border border-rose-100 rounded-2xl flex items-center justify-between bg-white">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                  <i class="fa-brands fa-facebook-f"></i>
+                </div>
+                <div>
+                  <h5 class="font-extrabold text-slate-800 text-[11px]">Suryatokoku.id</h5>
+                  <p class="text-[9px] text-slate-400">@suryatokoku.id</p>
+                </div>
+              </div>
+              <a href="https://www.facebook.com/share/1AFVbZBP8U/" target="_blank" onclick="markSocialOpened('fb_stk')" id="btn_fb_stk"
+                class="btn-active bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-1.5 px-3.5 rounded-xl">Follow</a>
+            </div>
+
+            <!-- 3. IG Suryatokoku -->
+            <div class="p-3 border border-rose-100 rounded-2xl flex items-center justify-between bg-white">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center">
+                  <i class="fa-brands fa-instagram"></i>
+                </div>
+                <div>
+                  <h5 class="font-extrabold text-slate-800 text-[11px]">Suryatokoku.id</h5>
+                  <p class="text-[9px] text-slate-400">@suryatokoku.id</p>
+                </div>
+              </div>
+              <a href="https://www.instagram.com/suryatokoku.id" target="_blank" onclick="markSocialOpened('ig_stk')" id="btn_ig_stk"
+                class="btn-active bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold py-1.5 px-3.5 rounded-xl">Follow</a>
+            </div>
+
+            <!-- 4. Saluran WA -->
+            <div class="p-3 border border-rose-100 rounded-2xl flex items-center justify-between bg-white">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                </div>
+                <div>
+                  <h5 class="font-extrabold text-slate-800 text-[11px]">Saluran WhatsApp</h5>
+                  <p class="text-[9px] text-slate-400">Suryatokoku Channel</p>
+                </div>
+              </div>
+              <a href="https://whatsapp.com/channel/0029VbC7wYrADTODLH9f8g0a" target="_blank" onclick="markSocialOpened('wa_channel')" id="btn_wa_channel"
+                class="btn-active bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold py-1.5 px-3.5 rounded-xl">Join</a>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-3.5 bg-rose-50/40 rounded-2xl border border-dashed border-rose-200 cursor-pointer">
+            <input type="checkbox" id="checkSosmed" onchange="toggleSubmitButton()" class="mt-0.5 w-4 h-4 accent-rose-500 rounded">
+            <span class="text-xs text-slate-600 font-semibold leading-relaxed">
+              Saya menyatakan telah mengikuti seluruh akun dan saluran resmi Suryatokoku di atas.
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" id="btnDaftar" disabled
+          class="btn-active w-full h-12 bg-slate-200 text-slate-400 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-not-allowed">
+          <i class="fa-solid fa-ticket"></i> Daftar & Dapatkan Kupon
+        </button>
+      </form>
+    </div>
+
+    <!-- TAMPILAN KUPON SETELAH DAFTAR (TICKET VIEW) -->
+    <div id="wrapperTicketView" class="hidden bg-white/95 rounded-[2.5rem] shadow-cute border border-rose-100 overflow-hidden text-center p-6 space-y-5">
+      <div>
+        <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center text-2xl mx-auto mb-2 border border-emerald-100 shadow-sm">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-800">Kupon Undian</h3>
+        <p class="text-xs text-slate-400 font-medium mt-0.5">Pendaftaran berhasil! Simpan tiket ini sebagai bukti pendaftaran undian.</p>
+      </div>
+
+      <!-- Detail Kartu Kupon Utama -->
+      <div class="p-5 rounded-2xl bg-rose-50/40 border border-rose-100 text-left space-y-2.5 text-xs">
+        <div class="flex justify-between border-b border-rose-100 pb-2">
+          <span class="text-slate-400 font-bold">Nama</span>
+          <span id="ticketNama" class="font-extrabold text-slate-800 uppercase text-right">--</span>
+        </div>
+        <div class="flex justify-between border-b border-rose-100 pb-2">
+          <span class="text-slate-400 font-bold">Nomor WA</span>
+          <span id="ticketWhatsapp" class="font-extrabold text-slate-800">--</span>
+        </div>
+        <div class="flex justify-between border-b border-rose-100 pb-2">
+          <span class="text-slate-400 font-bold">Tipe Pelanggan</span>
+          <span id="ticketCustomerType" class="font-extrabold text-slate-800 text-right">Belum Diisi</span>
+        </div>
+        <button id="ticketCustomerTypeOpen" type="button" onclick="openTicketCustomerType()" class="hidden text-rose-700 font-bold underline">Isi Tipe Pelanggan</button>
+        <div class="flex justify-between border-b border-rose-100 pb-2">
+          <span class="text-slate-400 font-bold">Domisili</span>
+          <span id="ticketWilayah" class="font-extrabold text-slate-800 text-right">--</span>
+        </div>
+        <div class="flex justify-between border-b border-rose-100 pb-2 items-center">
+          <span class="text-rose-500 font-bold">Kupon Undian</span>
+          <span id="ticketKode" class="font-black text-lg text-rose-600 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200">--</span>
+        </div>
+      </div>
+
+      <section aria-labelledby="ticketDrawInfo" class="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4 text-left text-xs leading-relaxed text-slate-700">
+        <h4 id="ticketDrawInfo" class="font-extrabold uppercase text-rose-600">
+          <i class="fa-solid fa-gift mr-1" aria-hidden="true"></i> Informasi Undian
+        </h4>
+        <p class="font-semibold">Undian akan dilaksanakan secara langsung di Hotel Dedy Jaya pada:</p>
+        <ul class="space-y-1 rounded-xl border border-rose-100 bg-white/75 p-3 font-semibold">
+          <li><i class="fa-solid fa-calendar-days mr-2 text-rose-500" aria-hidden="true"></i>Minggu, 13 Desember 2026</li>
+          <li><i class="fa-solid fa-clock mr-2 text-rose-500" aria-hidden="true"></i>Pukul 17.00 WIB – Selesai</li>
+          <li><i class="fa-solid fa-location-dot mr-2 text-rose-500" aria-hidden="true"></i>Hotel Dedy Jaya</li>
+        </ul>
+        <div class="space-y-1.5 border-t border-rose-100 pt-2">
+          <h5 class="font-extrabold uppercase text-slate-800">
+            <i class="fa-solid fa-trophy mr-1 text-amber-500" aria-hidden="true"></i> Ketentuan Pemenang
+          </h5>
+          <p>Pemenang undian dinyatakan sah apabila:</p>
+          <ul class="list-disc space-y-1 pl-4 marker:text-rose-500">
+            <li>Hadir langsung di Hotel Dedy Jaya saat pengundian.</li>
+            <li>Menunjukkan kupon undian atau bukti pendaftaran berhasil kepada panitia.</li>
+            <li>Nomor yang dicantumkan saat pendaftaran harus benar-benar terdaftar di WhatsApp dan dapat dihubungi.</li>
+          </ul>
+          <p>Pemenang yang tidak hadir atau tidak dapat menunjukkan bukti pendaftaran atau kupon undian dinyatakan tidak memenuhi syarat.</p>
+        </div>
+        <p class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-center font-bold text-emerald-800">Undian ini GRATIS dan tidak dipungut biaya.</p>
+        <p class="text-center text-[10px] font-semibold text-slate-500">✨ Jangan sampai ketinggalan! Hadir dan menangkan hadiahnya.</p>
+      </section>
+
+      <button onclick="shareTicketToWA()" class="btn-active w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition shadow-button flex items-center justify-center gap-2">
+        <i class="fa-brands fa-whatsapp text-base"></i> Kirim Bukti ke WhatsApp Admin
+      </button>
+    </div>
+  </section>
+
+  <section id="pagePublicDashboard" class="hidden">
+    <div class="fest-summary-shell">
+      <div class="fest-summary-main">
+        <div class="fest-summary-period-filter">
+          <label for="publicDashboardFilters" class="fest-summary-period-label">Filter Tanggal <span>· Desember 2026 (WIB)</span></label>
+          <select id="publicDashboardFilters" onchange="loadPublicDashboard(this.value)">
+            <option value="semua">Semua Pendaftar</option>
+            <option value="sebelum">Sebelum 10 Desember</option>
+            <option value="hari_10">Hari Pertama · 10 Desember</option>
+            <option value="hari_11">Hari Kedua · 11 Desember</option>
+            <option value="hari_12">Hari Keempat · 12 Desember</option>
+            <option value="hari_13">Hari Terakhir · 13 Desember</option>
+          </select>
+        </div>
+        <header class="fest-summary-heading">
+          <div>
+            <p>Beauty Fest Suryatokoku</p>
+            <h1>Dashboard Pendaftaran</h1>
+          </div>
+          <button type="button" id="refreshPublicDashboard" onclick="loadPublicDashboard()">
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Muat Ulang
+          </button>
+        </header>
+        <p id="publicDashboardStatus" role="status"></p>
+        <div id="publicDashboardData" class="hidden">
+          <dl id="publicDashboardTotals" aria-label="Ringkasan peserta"></dl>
+          <section id="publicCustomerTypesPanel" class="fest-summary-panel hidden" aria-labelledby="publicCustomerTypesTitle">
+            <h2 id="publicCustomerTypesTitle">Tipe Pelanggan</h2>
+            <dl id="publicDashboardCustomerTypes"></dl>
+          </section>
+          <div class="fest-summary-panels">
+            <section class="fest-summary-panel" aria-labelledby="fest-generation-title">
+              <h2 id="fest-generation-title">Pendaftaran per Generasi</h2>
+              <dl id="publicDashboardGenerations"></dl>
+            </section>
+            <section class="fest-summary-panel" aria-labelledby="fest-region-title">
+              <h2 id="fest-region-title">Wilayah Peserta</h2>
+              <p>Ketuk kabupaten atau kota untuk melihat kecamatan.</p>
+              <div id="publicDashboardRegions"></div>
+            </section>
+          </div>
+          <section class="fest-summary-panel" aria-labelledby="fest-top-brand-title">
+            <h2 id="fest-top-brand-title">Top 10 Brand Favorit</h2>
+            <p id="publicDashboardTopBrandsEmpty" class="hidden">Belum ada pilihan brand pada periode ini.</p>
+            <dl id="publicDashboardTopBrands"></dl>
+          </section>
+          <section class="fest-summary-panel" aria-labelledby="fest-brand-title">
+            <h2 id="fest-brand-title">Brand Favorit</h2>
+            <p>Satu peserta bisa memilih lebih dari satu brand.</p>
+            <dl id="publicDashboardBrands"></dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pageSetting" class="hidden slide-up max-w-lg mx-auto w-full px-4 py-6 flex-grow">
+    <form id="drawDateForm" onsubmit="saveDrawDates(event)" class="p-6 space-y-4 bg-white border border-rose-100 rounded-3xl shadow-sm">
+      <h2 class="font-extrabold text-slate-800">Setting Undian</h2>
+      <p class="text-xs text-slate-600">Batasi kandidat berdasarkan tanggal daftar (WIB). Tanggal awal dan akhir ikut dihitung.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-xs font-bold text-slate-600">Tanggal awal
+          <input id="drawDateStart" type="date" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
+        </label>
+        <label class="text-xs font-bold text-slate-600">Tanggal akhir
+          <input id="drawDateEnd" type="date" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold">Simpan Rentang</button>
+        <button type="button" onclick="saveDrawDates()" class="px-4 py-2 rounded-xl border border-rose-100 text-xs font-bold">Semua Tanggal</button>
+      </div>
+      <p id="drawDateStatus" aria-live="polite" class="text-xs font-semibold text-slate-600"></p>
+      <a href="#undian" class="inline-block text-xs font-bold text-rose-600">Buka Lucky Draw</a>
+    </form>
+  </section>
+
+  <!-- ======================================================= -->
+  <!-- 3. HALAMAN DASHBOARD ADMIN (#database)                 -->
+  <!-- ======================================================= -->
+  <section id="pageDatabase" class="hidden w-full min-w-0 flex-grow bg-white relative">
+    
+    <div class="px-3 py-2 sm:px-5 border-b border-rose-100 flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-rose-500"></i> Database Peserta Undian
+        </h2>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Total Peserta Terdata: <span id="dashboardTotalCount" class="font-bold text-rose-500">0</span></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportToExcel()" class="btn-active px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-excel"></i> Export Excel
+        </button>
+        <button id="btnDeleteSelected" onclick="deleteSelectedParticipants()" disabled class="btn-active px-3.5 py-2 bg-rose-100 text-rose-400 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-not-allowed">
+          <i class="fa-solid fa-trash-can"></i> Hapus Terpilih (<span id="selectedCount">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <div class="px-3 py-2 sm:px-5 flex gap-2">
+      <div class="relative flex-grow">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </span>
+        <input type="text" id="dashboardSearch" aria-label="Cari peserta" oninput="filterDashboardData()" placeholder="Cari nama, WhatsApp, nomor undian..."
+          class="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-rose-100 bg-rose-50/20 focus:outline-none focus:ring-2 focus:ring-rose-200">
+      </div>
+    </div>
+
+    <div id="databaseTableScroll" class="min-w-0">
+        <table id="databaseTable" role="table" aria-label="Database peserta undian" class="w-full text-left text-xs">
+          <thead role="rowgroup" class="bg-rose-50/50 text-slate-600 font-extrabold sticky top-0 z-10 border-b border-rose-100 whitespace-nowrap">
+            <tr role="row">
+              <th role="columnheader" class="p-3 text-center">
+                <input type="checkbox" id="checkSelectAll" aria-label="Pilih semua peserta yang tampil" onchange="toggleSelectAll(this)" class="w-4 h-4 accent-rose-500 rounded">
+                <label for="checkSelectAll" class="hidden database-mobile-select">Pilih semua peserta yang tampil</label>
+              </th>
+              <th role="columnheader" class="p-3 text-center">No.</th>
+              <th role="columnheader" class="p-3">Tanggal Daftar</th>
+              <th role="columnheader" class="p-3">Nama Pelanggan</th>
+              <th role="columnheader" class="p-3">WhatsApp</th>
+              <th role="columnheader" class="p-3">Tgl Lahir</th>
+              <th role="columnheader" class="p-3">Gender</th>
+              <th role="columnheader" class="p-3">Provinsi</th>
+              <th role="columnheader" class="p-3">Kabupaten/Kota</th>
+              <th role="columnheader" class="p-3">Kecamatan</th>
+              <th role="columnheader" class="p-3">Desa/Kelurahan</th>
+              <th role="columnheader" class="p-3">Nomor Undian</th>
+              <th role="columnheader" class="p-3 database-brand-column">Brand Favorit</th>
+              <th role="columnheader" class="p-3">Tipe Pelanggan</th>
+              <th role="columnheader" class="p-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dashboardTableBody" class="divide-y divide-rose-50"></tbody>
+        </table>
+    </div>
+
+    <div id="databaseLoadMore" class="h-px" aria-hidden="true"></div>
+
+    <!-- Modal Edit Peserta -->
+    <div id="editParticipantModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-rose-100 pb-3">
+          <h4 class="font-extrabold text-sm text-slate-800">Edit Data Peserta</h4>
+          <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="formEditParticipant" onsubmit="saveEditedParticipant(event)" class="space-y-3 text-xs">
+          <input type="hidden" id="editId">
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">Nomor Undian Utama</label>
+            <input type="text" id="editKodeUndian" readonly class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 font-mono font-bold text-rose-600">
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">Nama Pelanggan</label>
+            <input type="text" id="editNama" required class="w-full h-10 px-3 rounded-xl border border-rose-100 focus:ring-2 focus:ring-rose-200">
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">Nomor WhatsApp</label>
+            <input type="text" id="editWhatsapp" required class="w-full h-10 px-3 rounded-xl border border-rose-100 focus:ring-2 focus:ring-rose-200">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Tanggal Lahir</label>
+              <input type="date" id="editTanggalLahir" required class="w-full h-10 px-3 rounded-xl border border-rose-100 focus:ring-2 focus:ring-rose-200">
+            </div>
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Jenis Kelamin</label>
+              <select id="editJenisKelamin" class="w-full h-10 px-3 rounded-xl border border-rose-100">
+                <option value="Perempuan">Perempuan</option>
+                <option value="Laki-laki">Laki-laki</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Provinsi</label>
+              <input type="text" id="editProvinsi" class="w-full h-10 px-3 rounded-xl border border-rose-100">
+            </div>
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Kabupaten/Kota</label>
+              <input type="text" id="editKabupaten" class="w-full h-10 px-3 rounded-xl border border-rose-100">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Kecamatan</label>
+              <input type="text" id="editKecamatan" class="w-full h-10 px-3 rounded-xl border border-rose-100">
+            </div>
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Desa/Kelurahan</label>
+              <input type="text" id="editDesa" class="w-full h-10 px-3 rounded-xl border border-rose-100">
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeEditModal()" class="flex-1 h-11 bg-slate-100 text-slate-600 rounded-xl font-bold">Batal</button>
+            <button type="submit" class="flex-1 h-11 bg-rose-500 hover:bg-rose-600 text-white rounded-xl font-bold shadow-sm">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= -->
+  <!-- 4. HALAMAN UNDIAN: LUCKY DRAW 12 HADIAH (#undian)       -->
+  <!-- ======================================================= -->
+  <section id="pageUndian" class="hidden slide-up flex-grow flex flex-col justify-between bg-gradient-to-b from-[#fdf4ff] via-[#fffaf6] to-[#faf5ff] text-slate-800 py-6">
+    <main class="w-full max-w-7xl mx-auto px-4 flex-grow flex flex-col lg:flex-row gap-6 items-stretch justify-center">
+      <!-- KIRI: Mesin Pengundian (Tema Terang Pink & Ungu) -->
+      <div class="flex-grow flex flex-col justify-between gap-5 lg:w-3/5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-pink-100 text-pink-700 text-xs font-bold uppercase tracking-wider mb-2 border border-pink-200">
+            <i class="fa-solid fa-sparkles text-pink-500"></i> Undian Eksklusif Beautyfest
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-800 tracking-tight">
+            Suryatokoku Lucky Draw
+          </h2>
+          <!-- Indikator Hadiah & Ketentuan Undian -->
+          <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-bold">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-purple-50 border border-purple-200 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+              <span class="text-purple-700 font-extrabold" id="currentPrizeLabel">SEDANG MENGUNDI: HADIAH KE-12</span>
+            </div>
+            <button type="button" onclick="openRulesModal()" class="btn-active px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-circle-info text-pink-500"></i> Ketentuan Lucky Draw
+            </button>
+            <button type="button" onclick="openDrawSettingsModal()" class="btn-active px-3.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm transition" title="Pengaturan Durasi Undian">
+              <i class="fa-solid fa-gear text-purple-600"></i> <span id="labelDurationBtn">Durasi: 10 Detik</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Frame Mesin Undian Tema Terang -->
+        <div class="clean-draw-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-md">
+          <div class="clean-slot-box w-full py-10 px-6 rounded-2xl flex flex-col items-center justify-center min-h-[220px] shadow-inner">
+            <div id="displayNumber" class="text-4xl sm:text-6xl md:text-7xl font-black tracking-widest font-mono mb-2 text-center break-all select-none bg-gradient-to-r from-pink-600 via-rose-500 to-purple-600 bg-clip-text text-transparent drop-shadow-sm">
+              STK-XXXXX
+            </div>
+            <div id="displayName" class="text-base sm:text-xl font-extrabold text-slate-800 capitalize truncate max-w-full text-center">
+              Siap Memulai Undian
+            </div>
+            <div id="pulseIcon" class="mt-4 px-3.5 py-1 rounded-full bg-white border border-purple-200 text-purple-700 text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Sistem Standby
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Mulai Undian Gradasi Pink-Ungu (Tanpa teks durasi) -->
+          <div class="w-full max-w-md mt-6">
+            <button id="btnStartDraw" onclick="startLuckyDraw()" class="btn-active w-full h-13 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:opacity-95 text-white font-extrabold tracking-wider text-sm shadow-button transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> <span>MULAI UNDIAN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="clean-draw-card rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kupon Terdaftar</span>
+            <div id="statTotalPeserta" class="text-xl sm:text-2xl font-black text-purple-600 mt-0.5">0</div>
+          </div>
+          <div class="clean-draw-card rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Sisa Kandidat</span>
+            <div id="statSisaKandidat" class="text-xl sm:text-2xl font-black text-pink-500 mt-0.5">0</div>
+          </div>
+          <div class="clean-draw-card rounded-2xl p-3.5">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Pemenang</span>
+            <div id="statTotalPemenang" class="text-xl sm:text-2xl font-black text-amber-500 mt-0.5">0 / 12</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: Daftar Log Pemenang (Hadiah ke-12 di paling bawah) -->
+      <div class="lg:w-2/5 flex flex-col">
+        <div class="clean-draw-card rounded-3xl p-5 flex flex-col h-full shadow-md">
+          <div class="flex justify-between items-center pb-3 border-b border-purple-100 mb-3">
+            <h3 class="font-extrabold tracking-wide text-xs sm:text-sm text-purple-700 flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-500"></i> DAFTAR PEMENANG (12 HADIAH)
+            </h3>
+            <button onclick="clearAllWinners()" class="text-[10px] text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1 transition">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+          </div>
+
+          <div id="winnersListContainer" class="flex-1 overflow-y-auto max-h-[580px] space-y-2 pr-1 text-xs"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL PEMENANG -->
+    <div id="winnerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+      <div class="bg-white w-full max-w-md rounded-3xl p-6 text-center border border-purple-100 shadow-2xl relative overflow-hidden">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 text-white mx-auto mb-3 flex items-center justify-center text-2xl shadow-md">
+          <i class="fa-solid fa-crown animate-bounce"></i>
+        </div>
+        <h4 class="text-xs uppercase tracking-widest text-purple-600 font-black" id="modalPrizeTitle">HADIAH KE-12</h4>
+        
+        <div class="my-4 p-5 rounded-2xl bg-gradient-to-br from-pink-50/50 to-purple-50/50 border border-purple-200/70">
+          <div id="modalWinnerNumber" class="text-3xl sm:text-4xl font-black font-mono text-pink-600 tracking-wider">STK-10001</div>
+          <div id="modalWinnerName" class="text-lg font-extrabold text-slate-800 mt-1.5 capitalize">Nama Pemenang</div>
+          <div id="modalWinnerWa" class="text-xs text-purple-700 mt-1 font-mono font-bold">08123456789</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <button onclick="discardWinner()" class="btn-active h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition">
+            <i class="fa-solid fa-ban mr-1"></i> Hangus
+          </button>
+          <button onclick="saveCurrentWinner()" class="btn-active h-11 bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-95 text-white rounded-xl font-bold text-xs shadow-md transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pemenang
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL KETENTUAN LUCKY DRAW -->
+    <div id="rulesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+      <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-7 border border-purple-100 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4 text-left">
+        <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-ticket-simple"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">Ketentuan Lucky Draw</h3>
+              <p class="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Beautyfest Suryatokoku</p>
+            </div>
+          </div>
+          <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-650 space-y-3 font-medium leading-relaxed">
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-purple-50/50 border border-purple-100">
+            <i class="fa-solid fa-circle-check text-purple-600 mt-0.5 flex-shrink-0"></i>
+            <span>Nomor undian langsung terdaftar setelah pendaftaran berhasil dan dapat diundi sesuai rentang tanggal pendaftaran yang ditetapkan.</span>
+          </div>
+
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-pink-50/50 border border-pink-100">
+            <i class="fa-solid fa-gift text-pink-600 mt-0.5 flex-shrink-0"></i>
+            <span>Tersedia <strong>12 hadiah</strong> yang akan diundi secara terpisah, mulai dari <strong>Hadiah ke-12 hingga Hadiah ke-1 (Hadiah Utama)</strong>.</span>
+          </div>
+
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50/60 border border-amber-200/70">
+            <i class="fa-solid fa-ban text-amber-600 mt-0.5 flex-shrink-0"></i>
+            <div>
+              <p class="font-bold text-amber-900">Ketentuan Peserta Hangus:</p>
+              <p class="mt-1 text-slate-700">Apabila seorang peserta terpilih sebagai pemenang pada suatu hadiah namun dinyatakan <strong>hangus/tidak memenuhi ketentuan</strong>, maka peserta tersebut <strong>tidak dapat mengikuti pengundian untuk hadiah-hadiah berikutnya</strong> (gugur dari seluruh putaran undian).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <i class="fa-solid fa-user-check text-slate-700 mt-0.5 flex-shrink-0"></i>
+            <span><strong>Setiap peserta hanya dapat memenangkan 1 (satu) hadiah.</strong> Setelah peserta dinyatakan sebagai pemenang sah salah satu hadiah, maka nomor kupon maupun nomor WhatsApp yang sama tidak dapat memenangkan hadiah lainnya.</span>
+          </div>
+        </div>
+
+        <button onclick="closeRulesModal()" class="btn-active w-full h-11 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-2xl text-xs transition shadow-sm">
+          Mengerti Ketentuan
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL PENGATURAN DURASI UNDIAN -->
+    <div id="drawSettingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-6 border border-purple-100 shadow-2xl space-y-4 text-left">
+        <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-base">
+              <i class="fa-solid fa-gear"></i>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-800">Pengaturan Undian</h3>
+          </div>
+          <button onclick="closeDrawSettingsModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Durasi Pengundian (Detik):</label>
+          <div class="relative">
+            <input type="number" id="inputDrawDuration" min="1" max="120" step="1" value="10"
+              class="w-full h-11 px-3.5 pr-14 text-sm font-bold rounded-xl border border-purple-200 bg-purple-50/20 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">Detik</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="closeDrawSettingsModal()" class="btn-active h-10 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-xs transition">
+            Batal
+          </button>
+          <button type="button" onclick="saveDrawDuration()" class="btn-active h-10 bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-95 text-white font-bold rounded-xl text-xs shadow-sm transition">
+            Simpan Durasi
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white/80 border-t border-rose-100/50 text-[10px] text-center py-4 text-slate-400 font-semibold">
+    <p>&copy; 2026 Suryatokoku. All Rights Reserved. Operational Development.</p>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    let allParticipants = [];
+    let allWinners = [];
+    let currentDrawingCandidate = null;
+    let isDrawingRunning = false;
+    let selectedParticipantIds = new Set();
+    let adminSession = null;
+    let currentActiveTicketData = null;
+
+    let drawDurationSeconds = parseInt(localStorage.getItem('stk_draw_duration') || '10', 10);
+    if (isNaN(drawDurationSeconds) || drawDurationSeconds < 1) drawDurationSeconds = 10;
+
+    let activeConfirmCallback = null;
+    let allDiscardedCodes = new Set(JSON.parse(localStorage.getItem('stk_discarded_codes') || '[]'));
+    let allDiscardedWhatsapps = new Set(JSON.parse(localStorage.getItem('stk_discarded_whatsapps') || '[]'));
+
+    const drawDateStartKey = 'stk_draw_date_start';
+    const drawDateEndKey = 'stk_draw_date_end';
+    const registrationDateFormatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+
+    function renderDrawDates() {
+      const start = localStorage.getItem(drawDateStartKey) || '';
+      const end = localStorage.getItem(drawDateEndKey) || '';
+      document.getElementById('drawDateStart').value = start;
+      document.getElementById('drawDateEnd').value = end;
+      document.getElementById('drawDateStatus').textContent = start && end
+        ? `Filter tanggal: ${start} sampai ${end} (WIB)`
+        : 'Filter tanggal: semua tanggal';
+    }
+
+    function saveDrawDates(event) {
+      event?.preventDefault();
+      if (isDrawingRunning || currentDrawingCandidate) {
+        showNotification('Undian Masih Berjalan', 'Selesaikan penentuan pemenang sebelum mengubah rentang.', 'error');
+        return;
+      }
+      const start = event ? document.getElementById('drawDateStart').value : '';
+      const end = event ? document.getElementById('drawDateEnd').value : '';
+      if (event && (!start || !end || start > end)) {
+        showNotification('Rentang Tidak Valid', 'Tanggal akhir harus sama dengan atau setelah tanggal awal.', 'error');
+        return;
+      }
+      localStorage.setItem(drawDateStartKey, start);
+      localStorage.setItem(drawDateEndKey, end);
+      renderDrawDates();
+      updateLuckyDrawStats();
+    }
+
+    function showConfirmDialog(title, message, onConfirm) {
+      const modal = document.getElementById('customConfirmModal');
+      const titleEl = document.getElementById('confirmDialogTitle');
+      const msgEl = document.getElementById('confirmDialogMessage');
+      const actionBtn = document.getElementById('btnConfirmDialogAction');
+
+      if (!modal) return;
+      if (titleEl) titleEl.innerText = title;
+      if (msgEl) msgEl.innerHTML = message;
+      activeConfirmCallback = onConfirm;
+
+      if (actionBtn) {
+        actionBtn.onclick = async () => {
+          const callbackToExecute = activeConfirmCallback;
+          closeConfirmDialog();
+          if (typeof callbackToExecute === 'function') {
+            await callbackToExecute();
+          }
+        };
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById('customConfirmModal');
+      if (modal) modal.classList.add('hidden');
+      activeConfirmCallback = null;
+    }
+
+    function openDrawSettingsModal() {
+      const modal = document.getElementById('drawSettingsModal');
+      const input = document.getElementById('inputDrawDuration');
+      if (input) input.value = drawDurationSeconds;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDrawSettingsModal() {
+      const modal = document.getElementById('drawSettingsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveDrawDuration() {
+      const input = document.getElementById('inputDrawDuration');
+      const val = parseInt(input ? input.value : '10', 10);
+      if (isNaN(val) || val < 1) return showNotification("Durasi Tidak Valid", "Harap masukkan durasi minimal 1 detik.", "error");
+
+      drawDurationSeconds = val;
+      localStorage.setItem('stk_draw_duration', String(val));
+      updateDurationButtonLabel();
+      closeDrawSettingsModal();
+      showNotification("Pengaturan Disimpan", `Durasi undian kini diatur menjadi ${val} detik!`, "success");
+    }
+
+    function updateDurationButtonLabel() {
+      const labelEl = document.getElementById('labelDurationBtn');
+      if (labelEl) labelEl.innerText = `Durasi: ${drawDurationSeconds} Detik`;
+    }
+
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSpinTick(pitch = 700, vol = 0.08) {
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      } catch (e) {}
+    }
+
+    function playVictoryFanfare() {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const playTone = (freq, start, duration, type = 'triangle', vol = 0.18) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + duration - 0.02);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + duration);
+        };
+        playTone(523.25, now, 0.12, 'triangle', 0.2);
+        playTone(659.25, now + 0.12, 0.12, 'triangle', 0.2);
+        playTone(783.99, now + 0.24, 0.14, 'triangle', 0.22);
+        playTone(1046.50, now + 0.38, 0.65, 'triangle', 0.28);
+      } catch (e) {}
+    }
+
+    function playHangusSound() {
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(260, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(95, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } catch (e) {}
+    }
+
+    function openRulesModal() {
+      const modal = document.getElementById('rulesModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+    function closeRulesModal() {
+      const modal = document.getElementById('rulesModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    let localVerificationStatus = {
+      tiktok_sf: false, fb_stk: false, ig_stk: false, wa_channel: false
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (/Android/i.test(navigator.userAgent)) {
+        for (const id of ['btn_ig_stk']) {
+          const link = document.getElementById(id);
+          const webUrl = new URL(link.href);
+          link.href = `intent://${webUrl.host}${webUrl.pathname}#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=${encodeURIComponent(webUrl.href)};end`;
+          link.removeAttribute('target');
+        }
+      }
+      initDOBDropdowns();
+      loadProvinces();
+      window.addEventListener('hashchange', handleHashNavigation);
+      initAdminSession();
+      checkUrlForTicket();
+      updateDurationButtonLabel();
+
+      const savedSosmed = localStorage.getItem('suryatokoku_sosmed_clicks');
+      if (savedSosmed) {
+        try {
+          const savedStatus = JSON.parse(savedSosmed);
+          for (const key of Object.keys(localVerificationStatus)) {
+            localVerificationStatus[key] = savedStatus?.[key] === true;
+          }
+          updateSocialButtonsVisual();
+        } catch (e) {}
+      }
+
+    });
+
+    async function checkUrlForTicket() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('t');
+      if (token) {
+        showLoading(true, "Memuat kupon undian Anda...");
+        try {
+          const { data, error } = await supabaseClient
+            .rpc('lihat_tiket_event', { p_token: token });
+          if (error) throw error;
+          if (data) {
+            renderSuccessTicket(data);
+            if (!data.tipe_pelanggan) openTicketCustomerType();
+          }
+        } catch (err) {
+          console.warn("Gagal membuka kupon dari token URL:", err);
+        } finally {
+          showLoading(false);
+        }
+      }
+    }
+
+    function handleHashNavigation() {
+      const hash = window.location.hash;
+      hideAllPages();
+
+      const currentRoute = ['#database', '#dashboard', '#undian', '#setting'].includes(hash) ? hash : '#';
+      document.querySelectorAll('nav a[id^="navLink"]').forEach(link => {
+        if (link.getAttribute('href') === currentRoute) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+
+      const requiresAdmin = hash === '#database' || hash === '#undian';
+      const needsLogin = requiresAdmin && !isAdminSession(adminSession);
+      document.getElementById('dashboardAuthOverlay').classList.toggle('hidden', !needsLogin);
+      document.getElementById('adminSignOut').classList.toggle('hidden', !requiresAdmin || needsLogin);
+      if (needsLogin) return;
+
+      if (hash === '#dashboard') {
+        document.getElementById('pagePublicDashboard').classList.remove('hidden');
+        loadPublicDashboard();
+      } else if (hash === '#setting') {
+        document.getElementById('pageSetting').classList.remove('hidden');
+        renderDrawDates();
+      } else if (hash === '#database') {
+        const pDashboard = document.getElementById('pageDatabase');
+        if (pDashboard) pDashboard.classList.remove('hidden');
+        loadDashboardData();
+      } else if (hash === '#undian') {
+        const pUndian = document.getElementById('pageUndian');
+        if (pUndian) pUndian.classList.remove('hidden');
+        loadLuckyDrawCandidates();
+      } else {
+        const pDaftar = document.getElementById('pageDaftar');
+        if (pDaftar) pDaftar.classList.remove('hidden');
+      }
+    }
+
+    function hideAllPages() {
+      ['pageDaftar', 'pageSetting', 'pageDatabase', 'pageUndian', 'pagePublicDashboard'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    const dashboardNumber = new Intl.NumberFormat('id-ID');
+    const dashboardGenerations = [
+      ['baby_boomer', 'Baby Boomer (1946–1964)'],
+      ['gen_x', 'Generasi X / Gen X (1965–1980)'],
+      ['milenial', 'Generasi Y / Milenial (1981–1996)'],
+      ['gen_z', 'Generasi Z / Gen Z (1997–2012)'],
+      ['gen_alpha', 'Generasi Alpha / Post-Gen Z (2013–2024)']
+    ];
+
+    function dashboardCount(label, count, style, maxCount = 0) {
+      const row = document.createElement('div');
+      row.className = style;
+      const title = document.createElement('dt');
+      title.className = 'min-w-0 break-words text-sm text-slate-700';
+      title.textContent = label;
+      const value = document.createElement('dd');
+      value.className = 'shrink-0 font-extrabold tabular-nums text-rose-700';
+      value.textContent = dashboardNumber.format(count ?? 0);
+      row.append(title, value);
+      if (maxCount > 0) {
+        const track = document.createElement('div');
+        track.className = 'fest-summary-track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.style.width = `${100 * (count ?? 0) / maxCount}%`;
+        track.append(bar);
+        row.append(track);
+      }
+      return row;
+    }
+
+    function renderPublicDashboard(data) {
+      const cards = 'fest-summary-stat';
+      const line = 'fest-summary-row';
+      const totals = [
+        ['Total Peserta', data.total],
+        ['Laki-laki', data.laki_laki],
+        ['Perempuan', data.perempuan]
+      ];
+      if (data.gender_lain) totals.push(['Gender belum tercatat / lainnya', data.gender_lain]);
+      document.getElementById('publicDashboardTotals').replaceChildren(
+        ...totals.map(([label, count]) => dashboardCount(label, count, cards))
+      );
+
+      const customerTypes = document.getElementById('publicDashboardCustomerTypes');
+      document.getElementById('publicCustomerTypesPanel').classList.toggle('hidden', !data.tipe_pelanggan);
+      if (data.tipe_pelanggan) {
+        customerTypes.replaceChildren(...['Pelanggan Umum', 'Jastiper', 'Reseller', 'Belum Diisi']
+          .map(label => dashboardCount(label, data.tipe_pelanggan[label], line)));
+      }
+
+      const generations = [...dashboardGenerations];
+      if (data.generasi.setelah_2024) generations.push(['setelah_2024', 'Lahir setelah 2024']);
+      if (data.generasi.tanpa_tanggal_lahir) generations.push(['tanpa_tanggal_lahir', 'Tanggal lahir belum tercatat']);
+      const maxGeneration = Math.max(0, ...generations.map(([key]) => data.generasi[key] ?? 0));
+      document.getElementById('publicDashboardGenerations').replaceChildren(
+        ...generations.map(([key, label]) => dashboardCount(label, data.generasi[key], line, maxGeneration))
+      );
+
+      const regions = document.getElementById('publicDashboardRegions');
+      regions.replaceChildren();
+      if (!data.wilayah.length) regions.textContent = 'Belum ada data wilayah.';
+      for (const region of data.wilayah) {
+        const details = document.createElement('details');
+        details.className = 'min-w-0';
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer py-3 font-bold break-words';
+        summary.textContent = `${region.kabupaten} · ${dashboardNumber.format(region.jumlah)} pelanggan`;
+        const province = document.createElement('p');
+        province.className = 'text-xs text-slate-500';
+        province.textContent = region.provinsi;
+        const districts = document.createElement('dl');
+        districts.className = 'divide-y divide-rose-100';
+        for (const district of region.kecamatan) {
+          districts.append(dashboardCount(district.nama, district.jumlah, line));
+        }
+        details.append(summary, province, districts);
+        regions.append(details);
+      }
+
+      const brands = document.querySelectorAll('#formPendaftaran input[name="favoriteBrands"]');
+      const brandCounts = Array.from(brands, input => ({
+        name: input.value,
+        count: Number(data.brand[input.value] ?? 0)
+      }));
+      const topBrands = brandCounts
+        .filter(brand => brand.count > 0)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'id-ID'))
+        .slice(0, 10);
+      const maxBrand = topBrands[0]?.count ?? 0;
+      document.getElementById('publicDashboardTopBrandsEmpty').classList.toggle('hidden', topBrands.length > 0);
+      document.getElementById('publicDashboardTopBrands').replaceChildren(
+        ...topBrands.map(({ name, count }, index) => dashboardCount(`${index + 1}. ${name}`, count, line, maxBrand))
+      );
+      document.getElementById('publicDashboardBrands').replaceChildren(
+        ...brandCounts.map(({ name, count }) => dashboardCount(name, count, line, maxBrand))
+      );
+    }
+
+    let publicDashboardPeriod = 'semua';
+
+    async function loadPublicDashboard(period = publicDashboardPeriod) {
+      const button = document.getElementById('refreshPublicDashboard');
+      if (button.disabled) return;
+      const status = document.getElementById('publicDashboardStatus');
+      const content = document.getElementById('publicDashboardData');
+      const filter = document.getElementById('publicDashboardFilters');
+      publicDashboardPeriod = period;
+      button.disabled = true;
+      filter.value = period;
+      filter.disabled = true;
+      content.classList.add('hidden');
+      status.textContent = 'Memuat rekap pendaftaran…';
+      try {
+        const { data, error } = await supabaseClient.rpc('rekap_peserta_event', { p_periode: period });
+        if (error) throw error;
+        renderPublicDashboard(data);
+        content.classList.remove('hidden');
+        status.textContent = '';
+      } catch (error) {
+        console.error('Gagal memuat rekap:', error);
+        status.textContent = 'Rekap belum bisa dimuat. Coba muat ulang.';
+      } finally {
+        button.disabled = false;
+        filter.disabled = false;
+      }
+    }
+
+    function showLoading(show, message = "") {
+      const overlay = document.getElementById('loadingOverlay');
+      const text = document.getElementById('loadingText');
+      if (text && message) text.innerText = message;
+      if (overlay) overlay.classList.toggle('hidden', !show);
+    }
+
+    function showNotification(title, message, type = 'info', contactAdmin = false) {
+      const modal = document.getElementById('customModal');
+      const titleEl = document.getElementById('modalTitle');
+      const msgEl = document.getElementById('modalMessage');
+      const contactLink = document.getElementById('modalContactAdmin');
+      contactLink.classList.toggle('hidden', !contactAdmin);
+      contactLink.classList.toggle('flex', contactAdmin);
+      if (contactAdmin) contactLink.href = `https://wa.me/${CONFIG.WHATSAPP_ADMIN}`;
+      const closeButton = document.getElementById('modalBtnClose');
+      closeButton.textContent = 'Tutup';
+      closeButton.className = 'btn-active w-full h-11 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-2xl text-xs transition shadow-button';
+      closeButton.onclick = closeCustomModal;
+      if (titleEl) titleEl.innerText = title;
+      if (msgEl) msgEl.innerHTML = message;
+      const header = document.getElementById('modalIconHeader');
+      const icon = document.getElementById('modalIcon');
+
+      if (header && icon) {
+        if (type === 'success') {
+          header.className = "h-20 flex items-center justify-center text-white relative bg-emerald-500";
+          icon.className = "fa-solid fa-circle-check";
+        } else if (type === 'error') {
+          header.className = "h-20 flex items-center justify-center text-white relative bg-rose-500";
+          icon.className = "fa-solid fa-triangle-exclamation";
+        } else {
+          header.className = "h-20 flex items-center justify-center text-white relative bg-slate-800";
+          icon.className = "fa-solid fa-circle-info";
+        }
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      const modal = document.getElementById('customModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function markSocialOpened(key) {
+      localVerificationStatus[key] = true;
+      localStorage.setItem('suryatokoku_sosmed_clicks', JSON.stringify(localVerificationStatus));
+      updateSocialButtonsVisual();
+      toggleSubmitButton();
+    }
+
+    function updateSocialButtonsVisual() {
+      const keys = Object.keys(localVerificationStatus);
+      keys.forEach(key => {
+        const btn = document.getElementById(`btn_${key}`);
+        if (btn && localVerificationStatus[key]) {
+          btn.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Sudah Dibuka';
+          btn.className = "btn-active bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-extrabold py-1.5 px-3.5 rounded-xl transition-all text-center shadow-sm";
+        }
+      });
+    }
+
+    function toggleSubmitButton() {
+      const checkbox = document.getElementById('checkSosmed');
+      const submitBtn = document.getElementById('btnDaftar');
+      if (!submitBtn) return;
+      const allClicked = Object.values(localVerificationStatus).every(status => status === true);
+
+      if (checkbox && checkbox.checked && allClicked) {
+        submitBtn.disabled = false;
+        submitBtn.className = "btn-active w-full h-12 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl text-xs transition shadow-button flex items-center justify-center gap-2 cursor-pointer";
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.className = "btn-active w-full h-12 bg-slate-200 text-slate-400 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-not-allowed";
+      }
+    }
+
+    function initDOBDropdowns() {
+      const tgl = document.getElementById('selectTanggal');
+      const thn = document.getElementById('selectTahun');
+      const bln = document.getElementById('selectBulan');
+      if (!tgl || !thn || !bln) return;
+
+      tgl.innerHTML = '<option value="" disabled selected>Tgl</option>';
+      for (let i = 1; i <= 31; i++) {
+        tgl.innerHTML += `<option value="${String(i).padStart(2, '0')}">${i}</option>`;
+      }
+      thn.innerHTML = '<option value="" disabled selected>Tahun</option>';
+      const latestBirthYear = 2015;
+      for (let y = latestBirthYear; y >= 1950; y--) {
+        thn.innerHTML += `<option value="${y}">${y}</option>`;
+      }
+      [tgl, bln, thn].forEach(el => {
+        el.addEventListener('change', () => {
+          const birthDate = getRegistrationBirthDate();
+          if (birthDate) {
+            calculateAge(birthDate);
+          } else {
+            document.getElementById('wrapperUsia').classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    function getRegistrationBirthDate() {
+      const day = document.getElementById('selectTanggal').value;
+      const month = document.getElementById('selectBulan').value;
+      const year = document.getElementById('selectTahun').value;
+      if (!day || !month || !year || Number(year) > 2015) return null;
+
+      const date = Date.UTC(Number(year), Number(month) - 1, Number(day));
+      const isoDate = `${year}-${month}-${day}`;
+      return new Date(date).toISOString().slice(0, 10) === isoDate ? isoDate : null;
+    }
+
+    function calculateAge(birthdateStr) {
+      if (!birthdateStr) return;
+      const birthDate = new Date(birthdateStr);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      const wrapper = document.getElementById('wrapperUsia');
+      const label = document.getElementById('labelUsia');
+      if (wrapper && label) {
+        if (age >= 0) {
+          wrapper.classList.remove('hidden');
+          label.innerText = `${age} Tahun`;
+        } else {
+          wrapper.classList.add('hidden');
+        }
+      }
+    }
+
+    async function handleRegistration(event) {
+      event.preventDefault();
+
+      const nama = document.getElementById('inputNama').value.trim();
+      const whatsapp = document.getElementById('inputWhatsapp').value.trim();
+
+      if (nama.length < 3) {
+        showNotification("Nama Terlampau Pendek", "Silakan masukkan nama lengkap Anda minimal 3 karakter.", "error");
+        return;
+      }
+
+      if (!whatsapp.startsWith('08')) {
+        showNotification("Nomor WhatsApp Tidak Valid", "Nomor WhatsApp harus berawalan dari <strong>08</strong>.<br>Contoh: <strong>081234567890</strong>", "error");
+        return;
+      }
+
+      if (whatsapp.length < 10) {
+        showNotification("Nomor WhatsApp Kurang", "Nomor WhatsApp minimal terdiri dari <strong>10 digit</strong>.", "error");
+        return;
+      }
+
+      const allSocialClicked = Object.values(localVerificationStatus).every(status => status === true);
+      const checkSosmed = document.getElementById('checkSosmed').checked;
+      if (!allSocialClicked || !checkSosmed) {
+        showNotification("Syarat Belum Lengkap", "Harap ikuti seluruh akun media sosial resmi dan centang pernyataan syarat.", "error");
+        return;
+      }
+
+      const favoriteBrands = Array.from(
+        event.currentTarget.querySelectorAll('input[name="favoriteBrands"]:checked'),
+        option => option.value
+      );
+      if (favoriteBrands.length === 0) {
+        showNotification("Brand Favorit Belum Dipilih", "Silakan pilih minimal 1 brand favorit.", "error");
+        return;
+      }
+
+      const tglLahir = getRegistrationBirthDate();
+      if (!tglLahir) {
+        showNotification("Tanggal Lahir Tidak Valid", "Pilih tanggal, bulan, dan tahun lahir yang valid.", "error");
+        return;
+      }
+
+      showLoading(true, "Mendaftarkan kupon undian...");
+
+      const jenisKelamin = document.getElementById('inputJenisKelamin').value;
+      const prov = document.getElementById('selectProvinsi').value;
+      const kab = document.getElementById('selectKabupaten').value;
+      const kec = document.getElementById('selectKecamatan').value;
+      const kel = document.getElementById('selectKelurahan').value;
+
+      const payload = {
+        nama: nama,
+        whatsapp: whatsapp,
+        tanggal_lahir: tglLahir,
+        jenis_kelamin: jenisKelamin,
+        provinsi: prov,
+        kabupaten: kab,
+        kecamatan: kec,
+        desa: kel,
+        tipe_pelanggan: event.currentTarget.querySelector('input[name="tipePelanggan"]:checked').value,
+        brand_favorit: favoriteBrands
+      };
+
+      try {
+        const { data, error } = await supabaseClient.rpc('daftar_peserta_event', { p_data: payload });
+        if (error) throw error;
+
+        showLoading(false);
+        if (!data?.public_token || !data.kode_undian) throw new Error("Respons tiket tidak lengkap.");
+        safeUpdateUrl(`?t=${encodeURIComponent(data.public_token)}`);
+        renderSuccessTicket(data);
+        triggerWhatsAppRedirectPopup();
+      } catch (err) {
+        showLoading(false);
+        if (err.code === '23505') {
+          showNotification("Nomor WhatsApp Sudah Terdaftar", "Gunakan tautan tiket yang sudah disimpan, atau hubungi admin jika tautannya hilang.", "info", true);
+        } else {
+          console.error("Gagal mendaftarkan kupon:", err);
+          showNotification("Gagal Pendaftaran", "Pendaftaran belum berhasil. Periksa data yang diisi atau hubungi admin jika masalah berlanjut.", "error");
+        }
+      }
+    }
+
+    function triggerWhatsAppRedirectPopup() {
+      const modal = document.getElementById('customModal');
+      const modalHeader = document.getElementById('modalIconHeader');
+      const modalIconWrapper = document.getElementById('modalIconWrapper');
+      const modalIcon = document.getElementById('modalIcon');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMsg = document.getElementById('modalMessage');
+      const modalBtn = document.getElementById('modalBtnClose');
+
+      const contactLink = document.getElementById('modalContactAdmin');
+      contactLink.classList.add('hidden');
+      contactLink.classList.remove('flex');
+
+      if (modalTitle) modalTitle.innerText = "Mengirim Bukti Pendaftaran";
+      if (modalHeader) modalHeader.className = "h-20 flex items-center justify-center text-white relative bg-emerald-500 shadow-inner";
+      if (modalIconWrapper) modalIconWrapper.className = "w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl";
+      if (modalIcon) modalIcon.className = "fa-brands fa-whatsapp text-white animate-bounce";
+
+      let secondsLeft = 5;
+      if (modalMsg) {
+        modalMsg.innerHTML = `Pendaftaran sukses! Anda akan diarahkan ke WhatsApp Admin dalam <span id="popupCountdown" class="font-extrabold text-base text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">${secondsLeft}</span> detik.`;
+      }
+
+      if (modalBtn) {
+        modalBtn.innerText = "Kirim Sekarang 🚀";
+        modalBtn.className = "btn-active w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition shadow-button";
+
+        let countdownInterval;
+        modalBtn.onclick = function() {
+          if (countdownInterval) clearInterval(countdownInterval);
+          closeCustomModal();
+          shareTicketToWA();
+        };
+
+        modal.classList.remove('hidden');
+
+        countdownInterval = setInterval(() => {
+          secondsLeft--;
+          const countElem = document.getElementById('popupCountdown');
+          if (countElem) countElem.innerText = secondsLeft;
+
+          if (secondsLeft <= 0) {
+            clearInterval(countdownInterval);
+            closeCustomModal();
+            shareTicketToWA();
+          }
+        }, 1000);
+      }
+    }
+
+    function safeUpdateUrl(newUrl) {
+      try {
+        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'about:') {
+          window.history.pushState({}, '', newUrl);
+        }
+      } catch (e) {}
+    }
+
+    function renderSuccessTicket(data) {
+      if (!data) return;
+      currentActiveTicketData = data;
+      const formWrap = document.getElementById('wrapperFormDaftar');
+      const ticketView = document.getElementById('wrapperTicketView');
+      if (formWrap) formWrap.classList.add('hidden');
+      if (ticketView) ticketView.classList.remove('hidden');
+
+      document.getElementById('ticketNama').innerText = data.nama || '--';
+      document.getElementById('ticketWhatsapp').innerText = data.whatsapp || '--';
+      document.getElementById('ticketCustomerType').textContent = data.tipe_pelanggan || 'Belum Diisi';
+      document.getElementById('ticketCustomerTypeOpen').classList.toggle('hidden', Boolean(data.tipe_pelanggan));
+      document.getElementById('ticketWilayah').innerText = [data.kabupaten, data.provinsi].filter(Boolean).join(', ') || '--';
+      document.getElementById('ticketKode').innerText = data.kode_undian || '--';
+
+    }
+
+    function openTicketCustomerType() {
+      if (!currentActiveTicketData?.public_token || currentActiveTicketData.tipe_pelanggan) return;
+      const dialog = document.getElementById('ticketCustomerTypeDialog');
+      if (dialog.open) return;
+      document.getElementById('ticketCustomerTypeForm').reset();
+      document.getElementById('ticketCustomerTypeError').textContent = '';
+      dialog.showModal();
+    }
+
+    async function saveTicketCustomerType(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const ticket = currentActiveTicketData;
+      const type = new FormData(form).get('ticketType');
+      const button = form.querySelector('[type="submit"]');
+      const errorMessage = document.getElementById('ticketCustomerTypeError');
+      if (!ticket?.public_token || !type || button.disabled) return;
+      button.disabled = true;
+      errorMessage.textContent = '';
+      try {
+        const { data, error } = await supabaseClient.rpc('isi_tipe_pelanggan_tiket', {
+          p_token: ticket.public_token,
+          p_tipe: type
+        });
+        if (error || !data) throw error || new Error('Tiket tidak ditemukan.');
+        if (currentActiveTicketData?.public_token === ticket.public_token) {
+          renderSuccessTicket({ ...ticket, tipe_pelanggan: data });
+        }
+        document.getElementById('ticketCustomerTypeDialog').close();
+      } catch (error) {
+        errorMessage.textContent = 'Tipe pelanggan belum bisa disimpan. Coba lagi.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function shareTicketToWA() {
+      if (!currentActiveTicketData) return;
+      const data = currentActiveTicketData;
+      const linkTiket = `${CONFIG.BASE_URL}?t=${data.public_token}`;
+
+      const text = `Halo Admin Suryatokoku 😊 Saya sudah mendaftar kupon undian Beautyfest!\n\n` +
+                   `Nama: ${data.nama}\n` +
+                   `no. WA : ${data.whatsapp}\n` +
+                   `Nomor Undian: ${data.kode_undian}\n` +
+                   `Berikut link kupon undian saya :\n${linkTiket}`;
+
+      window.location.href = `https://wa.me/${CONFIG.WHATSAPP_ADMIN}?text=${encodeURIComponent(text)}`;
+    }
+
+    function isAdminSession(session) {
+      return session?.user?.app_metadata?.beauty_fest_role === 'admin';
+    }
+
+    async function initAdminSession() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (error) throw error;
+          adminSession = data.session;
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT') {
+              adminSession = null;
+              allParticipants = [];
+              allWinners = [];
+              selectedParticipantIds.clear();
+              setTimeout(handleHashNavigation, 0);
+            } else if (event === 'TOKEN_REFRESHED') {
+              adminSession = session;
+              setTimeout(handleHashNavigation, 0);
+            }
+          });
+        } catch (error) {
+          console.error('Gagal memulihkan sesi admin:', error);
+        }
+      }
+      handleHashNavigation();
+    }
+
+    async function handleDashboardLogin(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const passwordField = document.getElementById('inputDashboardPassword');
+      const errorMessage = document.getElementById('authErrorMsg');
+      errorMessage.classList.add('hidden');
+      button.disabled = true;
+
+      try {
+        if (!supabaseClient) {
+          errorMessage.textContent = 'Koneksi Supabase belum siap. Muat ulang halaman.';
+          errorMessage.classList.remove('hidden');
+          return;
+        }
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById('inputDashboardEmail').value.trim(),
+          password: passwordField.value
+        });
+
+        if (error) {
+          errorMessage.textContent = 'Login gagal. Periksa email, kata sandi, dan konfirmasi akun.';
+        } else if (!isAdminSession(data.session)) {
+          errorMessage.textContent = 'Akun ini belum diberi peran Admin Beauty Fest di Supabase.';
+          await supabaseClient.auth.signOut({ scope: 'local' });
+        } else {
+          adminSession = data.session;
+          handleHashNavigation();
+          return;
+        }
+        errorMessage.classList.remove('hidden');
+      } catch (error) {
+        console.error('Gagal masuk admin:', error);
+        errorMessage.textContent = 'Login tidak dapat diproses. Coba lagi.';
+        errorMessage.classList.remove('hidden');
+      } finally {
+        passwordField.value = '';
+        button.disabled = false;
+      }
+    }
+
+    async function signOutAdmin() {
+      const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
+      if (error) showNotification('Gagal Keluar', 'Coba lagi untuk keluar dari akun admin.', 'error');
+    }
+
+    function escapeHtml(value) {
+      const element = document.createElement('span');
+      element.textContent = String(value ?? '');
+      return element.innerHTML;
+    }
+
+    async function loadDashboardData() {
+      showLoading(true, "Memuat data dashboard dari Supabase...");
+      try {
+        const participants = [];
+        let beforeId = null;
+        while (true) {
+          let query = supabaseClient.from('peserta_event').select('*').order('id', { ascending: false }).limit(500);
+          if (beforeId !== null) query = query.lt('id', beforeId);
+          const { data, error } = await query;
+          if (error) throw error;
+          if (!data.length) break;
+          participants.push(...data);
+          beforeId = data[data.length - 1].id;
+        }
+        if (!isAdminSession(adminSession)) return;
+        allParticipants = participants.sort((a, b) => {
+          const first = a.created_at ? Date.parse(a.created_at) : Infinity;
+          const second = b.created_at ? Date.parse(b.created_at) : Infinity;
+          return (first - second) || (a.id - b.id);
+        });
+        filterDashboardData();
+      } catch (err) {
+        showNotification("Gagal Memuat Database", escapeHtml(err.message), "error");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function formatDate(dateStr, withTime = false) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      if (!withTime) return `${day}/${month}/${year}`;
+      const hours = String(d.getHours()).padStart(2, '0');
+      const mins = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} ${hours}:${mins}`;
+    }
+
+    const databaseBatchSize = 50;
+    let databaseFilteredRows = [];
+    let databaseRenderedCount = 0;
+
+    const databaseLoadObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) &&
+          location.hash === '#database' && isAdminSession(adminSession)) {
+        appendDatabaseRows();
+      }
+    });
+
+    function renderDashboardTable(dataList) {
+      databaseFilteredRows = dataList;
+      databaseRenderedCount = 0;
+      const tbody = document.getElementById('dashboardTableBody');
+      tbody.replaceChildren();
+      document.getElementById('dashboardTotalCount').textContent = dataList.length;
+      if (!dataList.length) {
+        tbody.innerHTML = '<tr><td colspan="15" class="p-8 text-center text-slate-400 font-medium">Tidak ada data peserta.</td></tr>';
+      }
+      appendDatabaseRows();
+    }
+
+    function appendDatabaseRows() {
+      const sentinel = document.getElementById('databaseLoadMore');
+      databaseLoadObserver.unobserve(sentinel);
+      const tbody = document.getElementById('dashboardTableBody');
+      const head = document.querySelector('#databaseTable thead');
+      const offset = databaseRenderedCount;
+      const batch = databaseFilteredRows.slice(offset, offset + databaseBatchSize);
+      const labels = Array.from(head.rows[0].cells, cell => cell.textContent.trim());
+      labels[0] = 'Pilih peserta';
+      const rows = document.createDocumentFragment();
+      batch.forEach((row, index) => {
+        const isChecked = selectedParticipantIds.has(row.id);
+        const waClean = (row.whatsapp || '').replace(/[^0-9]/g, '');
+        const waLink = waClean.startsWith('0') ? '62' + waClean.slice(1) : waClean;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-rose-50/20 transition-colors";
+        tr.setAttribute('role', 'row');
+        tr.innerHTML = `
+          <td class="p-3 text-center">
+            <input type="checkbox" value="${row.id}" ${isChecked ? 'checked' : ''} onchange="toggleSelectRow(${row.id}, this)" class="w-4 h-4 accent-rose-500 rounded">
+          </td>
+          <td class="p-3 text-center font-bold text-slate-400">${offset + index + 1}</td>
+          <td class="p-3 whitespace-nowrap text-slate-500">${escapeHtml(formatDate(row.created_at, true))}</td>
+          <td class="p-3 whitespace-nowrap font-bold text-slate-800 uppercase">${escapeHtml(row.nama || '-')}</td>
+          <td class="p-3 whitespace-nowrap">
+            <a href="https://wa.me/${waLink}" target="_blank" class="text-emerald-600 hover:underline font-bold flex items-center gap-1">
+              ${escapeHtml(row.whatsapp || '-')} <i class="fa-brands fa-whatsapp text-sm"></i>
+            </a>
+          </td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(formatDate(row.tanggal_lahir, false))}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.jenis_kelamin || '-')}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.provinsi || '-')}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.kabupaten || '-')}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.kecamatan || '-')}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.desa || '-')}</td>
+          <td class="p-3 whitespace-nowrap font-mono font-black text-rose-600">${escapeHtml(row.kode_undian || '-')}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${row.brand_favorit?.length
+            ? `<ul class="database-brand-list">${row.brand_favorit.map(brand => `<li>${escapeHtml(brand)}</li>`).join('')}</ul>`
+            : '-'}</td>
+          <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(row.tipe_pelanggan ?? 'Belum Diisi')}</td>
+          <td class="p-3 text-center whitespace-nowrap">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="openEditModal(${row.id})" class="text-amber-500 hover:text-amber-600 p-1" title="Edit Peserta">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick="deleteSingleParticipant(${row.id})" class="text-rose-400 hover:text-rose-600 p-1" title="Hapus Peserta">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        for (const cell of tr.cells) {
+          cell.dataset.label = labels[cell.cellIndex];
+          cell.setAttribute('role', 'cell');
+          if (cell.classList.contains('whitespace-nowrap') && !cell.querySelector('button')) {
+            cell.title = cell.textContent.trim();
+          }
+          const value = document.createElement('div');
+          value.append(...cell.childNodes);
+          cell.append(value);
+        }
+        rows.appendChild(tr);
+      });
+      tbody.appendChild(rows);
+      databaseRenderedCount += batch.length;
+      if (databaseRenderedCount < databaseFilteredRows.length) databaseLoadObserver.observe(sentinel);
+      updateSelectedCount();
+    }
+
+    function filterDashboardData() {
+      const query = (document.getElementById('dashboardSearch')?.value || '').toLowerCase().trim();
+
+      const filtered = allParticipants.filter(item => {
+        const matchQuery = !query ||
+          (item.nama && item.nama.toLowerCase().includes(query)) ||
+          (item.whatsapp && item.whatsapp.toLowerCase().includes(query)) ||
+          (item.kode_undian && item.kode_undian.toLowerCase().includes(query)) ||
+          (item.kabupaten && item.kabupaten.toLowerCase().includes(query));
+        return matchQuery;
+      });
+
+      renderDashboardTable(filtered);
+    }
+
+    function toggleSelectAll(masterCb) {
+      const checkboxes = document.querySelectorAll('#dashboardTableBody input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        cb.checked = masterCb.checked;
+        const id = parseInt(cb.value, 10);
+        if (masterCb.checked) selectedParticipantIds.add(id);
+        else selectedParticipantIds.delete(id);
+      });
+      updateSelectedCount();
+    }
+
+    function toggleSelectRow(id, cb) {
+      if (cb.checked) selectedParticipantIds.add(id);
+      else selectedParticipantIds.delete(id);
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const master = document.getElementById('checkSelectAll');
+      const displayed = databaseFilteredRows.slice(0, databaseRenderedCount);
+      const checkedCount = displayed.filter(row => selectedParticipantIds.has(row.id)).length;
+      master.disabled = !displayed.length;
+      master.checked = displayed.length > 0 && checkedCount === displayed.length;
+      master.indeterminate = checkedCount > 0 && checkedCount < displayed.length;
+
+      const countEl = document.getElementById('selectedCount');
+      const btn = document.getElementById('btnDeleteSelected');
+      const count = selectedParticipantIds.size;
+      if (countEl) countEl.innerText = count;
+
+      if (btn) {
+        if (count > 0) {
+          btn.disabled = false;
+          btn.className = "btn-active px-3.5 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm";
+        } else {
+          btn.disabled = true;
+          btn.className = "btn-active px-3.5 py-2 bg-rose-100 text-rose-400 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-not-allowed";
+        }
+      }
+    }
+
+    function deleteSingleParticipant(id) {
+      const targetId = String(id);
+      const p = allParticipants.find(x => String(x.id) === targetId);
+      const nama = p ? p.nama : 'peserta ini';
+      
+      showConfirmDialog(
+        "Hapus Peserta",
+        `Apakah Anda yakin ingin menghapus <strong>${escapeHtml(nama)}</strong> dari database?`,
+        async () => {
+          showLoading(true, "Menghapus peserta...");
+          try {
+            if (p && p.kode_undian) {
+              await supabaseClient.from('pemenang_event').delete().eq('kode_undian', p.kode_undian);
+            }
+            const { error } = await supabaseClient.from('peserta_event').delete().eq('id', targetId);
+            if (error) throw error;
+            
+            selectedParticipantIds.delete(id);
+            await loadDashboardData();
+            showNotification("Berhasil", "Peserta berhasil dihapus.", "success");
+          } catch (err) {
+            showNotification("Gagal", escapeHtml(err.message), "error");
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    function deleteSelectedParticipants() {
+      const count = selectedParticipantIds.size;
+      if (count === 0) return;
+
+      showConfirmDialog(
+        "Hapus Massal Peserta",
+        `Apakah Anda yakin ingin menghapus <strong>${count} peserta terpilih</strong>?`,
+        async () => {
+          showLoading(true, `Menghapus ${count} peserta...`);
+          try {
+            const idsToDelete = Array.from(selectedParticipantIds);
+            const codesToDelete = allParticipants
+              .filter(p => selectedParticipantIds.has(p.id) || selectedParticipantIds.has(Number(p.id)) || selectedParticipantIds.has(String(p.id)))
+              .map(p => p.kode_undian)
+              .filter(Boolean);
+
+            if (codesToDelete.length > 0) {
+              await supabaseClient.from('pemenang_event').delete().in('kode_undian', codesToDelete);
+            }
+
+            const { error } = await supabaseClient.from('peserta_event').delete().in('id', idsToDelete);
+            if (error) throw error;
+            
+            selectedParticipantIds.clear();
+            await loadDashboardData();
+            showNotification("Berhasil", `${count} peserta berhasil dihapus.`, "success");
+          } catch (err) {
+            showNotification("Gagal", escapeHtml(err.message), "error");
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    function openEditModal(id) {
+      const p = allParticipants.find(x => x.id === id);
+      if (!p) return;
+
+      const setVal = (elemId, val) => {
+        const el = document.getElementById(elemId);
+        if (el) el.value = val !== undefined && val !== null ? val : '';
+      };
+
+      setVal('editId', p.id);
+      setVal('editKodeUndian', p.kode_undian);
+      setVal('editNama', p.nama);
+      setVal('editWhatsapp', p.whatsapp);
+      setVal('editTanggalLahir', p.tanggal_lahir || '');
+      setVal('editJenisKelamin', p.jenis_kelamin || 'Perempuan');
+      setVal('editProvinsi', p.provinsi || '');
+      setVal('editKabupaten', p.kabupaten || '');
+      setVal('editKecamatan', p.kecamatan || '');
+      setVal('editDesa', p.desa || '');
+      document.getElementById('editParticipantModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editParticipantModal').classList.add('hidden');
+    }
+
+    async function saveEditedParticipant(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId')?.value;
+      if (!id) return;
+
+      const tanggalLahir = document.getElementById('editTanggalLahir').value;
+      if (!tanggalLahir) {
+        showNotification("Tanggal Lahir Belum Diisi", "Isi tanggal lahir peserta sebelum menyimpan.", "error");
+        return;
+      }
+
+      const payload = {
+        nama: document.getElementById('editNama')?.value?.trim() || '',
+        whatsapp: document.getElementById('editWhatsapp')?.value?.trim() || '',
+        tanggal_lahir: tanggalLahir,
+        jenis_kelamin: document.getElementById('editJenisKelamin')?.value || 'Perempuan',
+        provinsi: document.getElementById('editProvinsi')?.value?.trim() || '',
+        kabupaten: document.getElementById('editKabupaten')?.value?.trim() || '',
+        kecamatan: document.getElementById('editKecamatan')?.value?.trim() || '',
+        desa: document.getElementById('editDesa')?.value?.trim() || ''
+      };
+
+      showLoading(true, "Menyimpan perubahan peserta...");
+      try {
+        const { error } = await supabaseClient.from('peserta_event').update(payload).eq('id', id);
+        if (error) throw error;
+        closeEditModal();
+        await loadDashboardData();
+        showNotification("Berhasil", "Data peserta diperbarui.", "success");
+      } catch (err) {
+        showNotification("Gagal", escapeHtml(err.message), "error");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function exportToExcel() {
+      if (allParticipants.length === 0) return showNotification("Info", "Tidak ada data untuk diekspor.", "info");
+
+      const exportRows = allParticipants.map((p, idx) => ({
+        "No": idx + 1,
+        "Tanggal Daftar": formatDate(p.created_at, true),
+        "Nama Pelanggan": p.nama,
+        "Nomor WhatsApp": p.whatsapp,
+        "Tanggal Lahir": formatDate(p.tanggal_lahir, false),
+        "Jenis Kelamin": p.jenis_kelamin || '-',
+        "Provinsi": p.provinsi || '-',
+        "Kabupaten/Kota": p.kabupaten || '-',
+        "Kecamatan": p.kecamatan || '-',
+        "Desa/Kelurahan": p.desa || '-',
+        "Nomor Undian": p.kode_undian,
+        "Brand Favorit": p.brand_favorit?.length ? p.brand_favorit.join(', ') : '-',
+        "Tipe Pelanggan": p.tipe_pelanggan ?? 'Belum Diisi'
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      worksheet['!cols'] = [
+        { wch: 6 }, { wch: 18 }, { wch: 24 }, { wch: 16 },
+        { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 22 },
+        { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 40 }, { wch: 20 }
+      ];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Peserta Undian");
+      XLSX.writeFile(workbook, `Peserta_Beautyfest_Suryatokoku_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    async function loadLuckyDrawCandidates() {
+      showLoading(true, "Sinkronisasi data undian...");
+      try {
+        const pesertaData = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabaseClient.from('peserta_event')
+            .select('*').order('id').range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          pesertaData.push(...data);
+          if (data.length < pageSize) break;
+        }
+
+        const { data: pemenangData, error: errPemenang } = await supabaseClient.from('pemenang_event').select('*').order('hadiah_ke', { ascending: true });
+        if (errPemenang) throw errPemenang;
+
+        allParticipants = pesertaData || [];
+        allWinners = pemenangData || [];
+
+        updateLuckyDrawStats();
+        renderWinnersList();
+      } catch (err) {
+        showNotification("Gagal", escapeHtml(err.message), "error");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function getActiveCandidates() {
+      const winnerCodes = new Set(allWinners.map(w => w.kode_undian));
+      const winnerWhatsapps = new Set(allWinners.map(w => w.whatsapp).filter(Boolean));
+      const pool = [];
+      const start = localStorage.getItem(drawDateStartKey);
+      const end = localStorage.getItem(drawDateEndKey);
+
+      allParticipants.forEach(p => {
+        // Jangan sertakan jika nomor WhatsApp sudah pernah menang atau sudah pernah dinyatakan hangus
+        if (p.whatsapp && (winnerWhatsapps.has(p.whatsapp) || allDiscardedWhatsapps.has(p.whatsapp))) return;
+
+        if (start && end) {
+          const registeredAt = Date.parse(p.created_at);
+          if (!Number.isFinite(registeredAt)) return;
+          const date = registrationDateFormatter.format(registeredAt);
+          if (date < start || date > end) return;
+        }
+
+        if (p.kode_undian) {
+          if (!winnerCodes.has(p.kode_undian) && !allDiscardedCodes.has(p.kode_undian)) {
+            pool.push({
+              kode_undian: p.kode_undian,
+              nama: p.nama,
+              whatsapp: p.whatsapp,
+              created_at: p.created_at
+            });
+          }
+        }
+
+      });
+
+      return pool;
+    }
+
+    function getNextPrizeIndex() {
+      const existingPrizes = new Set(allWinners.map(w => w.hadiah_ke));
+      for (let i = 12; i >= 1; i--) {
+        if (!existingPrizes.has(i)) return i;
+      }
+      return null;
+    }
+
+    function updateLuckyDrawStats() {
+      const totalKupon = allParticipants.filter(p => p.kode_undian).length;
+      const candidates = getActiveCandidates();
+
+      document.getElementById('statTotalPeserta').innerText = totalKupon;
+      document.getElementById('statSisaKandidat').innerText = candidates.length;
+      document.getElementById('statTotalPemenang').innerText = `${allWinners.length} / 12`;
+
+      const nextPrize = getNextPrizeIndex();
+      const prizeLabel = document.getElementById('currentPrizeLabel');
+      if (prizeLabel) {
+        if (nextPrize !== null) {
+          if (nextPrize === 1) {
+            prizeLabel.innerText = `SEDANG MENGUNDI: HADIAH UTAMA (HADIAH KE-1) 🏆`;
+          } else {
+            prizeLabel.innerText = `SEDANG MENGUNDI: HADIAH KE-${nextPrize}`;
+          }
+        } else {
+          prizeLabel.innerText = `SEMUA 12 HADIAH SELESAI DIUNDI! 🎉`;
+        }
+      }
+    }
+
+    function startLuckyDraw() {
+      if (isDrawingRunning || currentDrawingCandidate) return;
+      getAudioContext();
+
+      const nextPrize = getNextPrizeIndex();
+      if (nextPrize === null) return showNotification("Selesai", "Seluruh 12 hadiah telah diundi!", "info");
+
+      const candidates = getActiveCandidates();
+      if (candidates.length === 0) {
+        return showNotification("Kandidat Habis", "Tidak ada kandidat kupon yang tersedia untuk diundi.", "error");
+      }
+
+      isDrawingRunning = true;
+      const btn = document.getElementById('btnStartDraw');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+
+      const displayNumber = document.getElementById('displayNumber');
+      const displayName = document.getElementById('displayName');
+      const pulseIcon = document.getElementById('pulseIcon');
+
+      const totalDuration = drawDurationSeconds * 1000;
+      const slowPhaseStart = totalDuration > 4000 ? Math.max(totalDuration - 5000, totalDuration * 0.5) : totalDuration * 0.5;
+      const startTime = performance.now();
+      const selectedFinalCandidate = candidates[Math.floor(Math.random() * candidates.length)];
+
+      function spinStep() {
+        const now = performance.now();
+        const elapsed = now - startTime;
+
+        if (elapsed >= totalDuration) {
+          isDrawingRunning = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+
+          if (displayNumber) displayNumber.innerText = selectedFinalCandidate.kode_undian;
+          if (displayName) displayName.innerText = selectedFinalCandidate.nama;
+
+          if (pulseIcon) {
+            pulseIcon.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Pemenang Ditemukan!`;
+            pulseIcon.className = "mt-4 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm";
+          }
+
+          currentDrawingCandidate = {
+            candidate: selectedFinalCandidate,
+            hadiah_ke: nextPrize,
+            nama_hadiah: nextPrize === 1 ? 'Hadiah Utama (Grand Prize)' : `Hadiah Ke-${nextPrize}`
+          };
+
+          openWinnerModal();
+          return;
+        }
+
+        const randomPick = candidates[Math.floor(Math.random() * candidates.length)];
+        if (displayNumber) displayNumber.innerText = randomPick.kode_undian;
+        if (displayName) displayName.innerText = randomPick.nama;
+
+        const remainingSeconds = Math.max(1, Math.ceil((totalDuration - elapsed) / 1000));
+        let stepDelay = 45;
+        let tickPitch = 760;
+
+        if (elapsed >= slowPhaseStart) {
+          const slowProgress = (elapsed - slowPhaseStart) / (totalDuration - slowPhaseStart);
+          stepDelay = 45 + Math.pow(slowProgress, 2.4) * 385;
+          tickPitch = 760 - slowProgress * 340;
+          if (pulseIcon) pulseIcon.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-600 inline-block animate-ping"></span> Melambat... Sisa ${remainingSeconds} Detik`;
+        } else {
+          if (pulseIcon) pulseIcon.innerHTML = `<span class="w-2 h-2 rounded-full bg-pink-500 inline-block animate-ping"></span> Mengundi... Sisa ${remainingSeconds} Detik`;
+        }
+
+        playSpinTick(tickPitch, 0.08);
+        setTimeout(spinStep, stepDelay);
+      }
+
+      spinStep();
+    }
+
+    function openWinnerModal() {
+      if (!currentDrawingCandidate) return;
+      document.getElementById('modalPrizeTitle').innerText = currentDrawingCandidate.nama_hadiah.toUpperCase();
+      document.getElementById('modalWinnerNumber').innerText = currentDrawingCandidate.candidate.kode_undian;
+      document.getElementById('modalWinnerName').innerText = currentDrawingCandidate.candidate.nama;
+      document.getElementById('modalWinnerWa').innerText = currentDrawingCandidate.candidate.whatsapp;
+
+      playVictoryFanfare();
+      confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+      document.getElementById('winnerModal').classList.remove('hidden');
+    }
+
+    function discardWinner() {
+      playHangusSound();
+      document.getElementById('winnerModal').classList.add('hidden');
+      if (currentDrawingCandidate && currentDrawingCandidate.candidate) {
+        const c = currentDrawingCandidate.candidate;
+        if (c.kode_undian) allDiscardedCodes.add(c.kode_undian);
+        if (c.whatsapp) allDiscardedWhatsapps.add(c.whatsapp);
+        localStorage.setItem('stk_discarded_codes', JSON.stringify([...allDiscardedCodes]));
+        localStorage.setItem('stk_discarded_whatsapps', JSON.stringify([...allDiscardedWhatsapps]));
+      }
+      currentDrawingCandidate = null;
+      document.getElementById('displayNumber').innerText = 'STK-XXXXX';
+      document.getElementById('displayName').innerText = 'Dihanguskan - Gugur dari Undian';
+      updateLuckyDrawStats();
+    }
+
+    async function saveCurrentWinner() {
+      if (!currentDrawingCandidate) return;
+      showLoading(true, "Menyimpan pemenang ke Supabase...");
+
+      const payload = {
+        hadiah_ke: currentDrawingCandidate.hadiah_ke,
+        nama_hadiah: currentDrawingCandidate.nama_hadiah,
+        kode_undian: currentDrawingCandidate.candidate.kode_undian,
+        nama_pemenang: currentDrawingCandidate.candidate.nama,
+        whatsapp: currentDrawingCandidate.candidate.whatsapp
+      };
+
+      try {
+        const { error } = await supabaseClient.from('pemenang_event').insert([payload]);
+        if (error) throw error;
+
+        document.getElementById('winnerModal').classList.add('hidden');
+        currentDrawingCandidate = null;
+
+        await loadLuckyDrawCandidates();
+        showNotification("Berhasil", "Pemenang sah disimpan!", "success");
+      } catch (err) {
+        showNotification("Gagal", escapeHtml(err.message), "error");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function renderWinnersList() {
+      const container = document.getElementById('winnersListContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (allWinners.length === 0) {
+        container.innerHTML = `
+          <div class="h-44 flex flex-col items-center justify-center text-center text-slate-400">
+            <i class="fa-solid fa-gift text-2xl text-purple-300 mb-2"></i>
+            <p class="font-bold text-slate-500">Belum Ada Pemenang</p>
+            <p class="text-[10px] text-slate-400">Tekan 'Mulai Undian' untuk mengundi Hadiah ke-12</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Urutan naik: Hadiah ke-12 di paling bawah
+      allWinners.sort((a, b) => (Number(a.hadiah_ke) || 0) - (Number(b.hadiah_ke) || 0));
+
+      allWinners.forEach(w => {
+        const item = document.createElement('div');
+        item.className = "p-3 rounded-2xl bg-gradient-to-r from-purple-50/70 to-pink-50/70 border border-purple-100 flex items-center justify-between shadow-sm";
+        item.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 text-white font-black flex items-center justify-center text-xs flex-shrink-0 shadow-sm">
+              #${w.hadiah_ke}
+            </div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-black text-pink-600 block uppercase leading-tight">${escapeHtml(w.nama_hadiah)}</span>
+              <h4 class="font-extrabold text-slate-800 text-xs truncate font-mono">${escapeHtml(w.kode_undian)} - <span class="capitalize font-sans text-purple-900 font-bold">${escapeHtml(w.nama_pemenang)}</span></h4>
+            </div>
+          </div>
+          <button type="button" data-delete-winner class="text-slate-400 hover:text-rose-500 p-2 text-sm transition" title="Hapus Pemenang">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        `;
+        item.querySelector('[data-delete-winner]').addEventListener('click', () => deleteWinner(w.id, w.kode_undian));
+        container.appendChild(item);
+      });
+    }
+
+    function deleteWinner(id, kodeUndian = null) {
+      showConfirmDialog(
+        "Hapus Pemenang",
+        "Hapus pemenang ini? Nomor undian dapat diikutsertakan kembali.",
+        async () => {
+          showLoading(true, "Menghapus pemenang...");
+          try {
+            let res;
+            if (id && id !== '' && id !== 'null' && id !== 'undefined') {
+              res = await supabaseClient.from('pemenang_event').delete().eq('id', id);
+            } else if (kodeUndian) {
+              res = await supabaseClient.from('pemenang_event').delete().eq('kode_undian', kodeUndian);
+            }
+            if (res && res.error) throw res.error;
+
+            await loadLuckyDrawCandidates();
+            showNotification("Berhasil", "Pemenang dihapus.", "success");
+          } catch (err) {
+            showNotification("Gagal", escapeHtml(err.message), "error");
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    function clearAllWinners() {
+      showConfirmDialog(
+        "Reset Seluruh Pemenang",
+        "Hapus semua daftar pemenang? Semua 12 hadiah akan diundi ulang.",
+        async () => {
+          showLoading(true, "Mereset data pemenang...");
+          try {
+            const { error } = await supabaseClient.from('pemenang_event').delete().gte('hadiah_ke', 0);
+            if (error) {
+              await supabaseClient.from('pemenang_event').delete().neq('kode_undian', '');
+            }
+
+            allDiscardedCodes.clear();
+            allDiscardedWhatsapps.clear();
+            localStorage.removeItem('stk_discarded_codes');
+            localStorage.removeItem('stk_discarded_whatsapps');
+
+            allWinners = [];
+            await loadLuckyDrawCandidates();
+            showNotification("Reset Berhasil", "Semua pemenang dibersihkan.", "success");
+          } catch (err) {
+            showNotification("Gagal", escapeHtml(err.message), "error");
+          } finally {
+            showLoading(false);
+          }
+        }
+      );
+    }
+
+    async function loadProvinces() {
+      const selectProv = document.getElementById('selectProvinsi');
+      if (!selectProv) return;
+      try {
+        const response = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+        const provinces = await response.json();
+        selectProv.innerHTML = '<option value="" disabled selected>Pilih Provinsi</option>';
+        provinces.forEach(p => {
+          selectProv.innerHTML += `<option value="${p.name}" data-id="${p.id}">${p.name}</option>`;
+        });
+      } catch (e) {}
+    }
+
+    async function onProvinsiChanged() {
+      const provSelect = document.getElementById('selectProvinsi');
+      const opt = provSelect.options[provSelect.selectedIndex];
+      if (!opt) return;
+      const id = opt.getAttribute('data-id');
+      const kabSelect = document.getElementById('selectKabupaten');
+      kabSelect.disabled = false;
+      kabSelect.innerHTML = '<option value="" disabled selected>Memuat Kabupaten...</option>';
+      try {
+        const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${id}.json`);
+        const data = await res.json();
+        kabSelect.innerHTML = '<option value="" disabled selected>Pilih Kabupaten/Kota</option>';
+        data.forEach(r => {
+          kabSelect.innerHTML += `<option value="${r.name}" data-id="${r.id}">${r.name}</option>`;
+        });
+      } catch (e) {}
+    }
+
+    async function onKabupatenChanged() {
+      const kabSelect = document.getElementById('selectKabupaten');
+      const opt = kabSelect.options[kabSelect.selectedIndex];
+      if (!opt) return;
+      const id = opt.getAttribute('data-id');
+      const kecSelect = document.getElementById('selectKecamatan');
+      kecSelect.disabled = false;
+      kecSelect.innerHTML = '<option value="" disabled selected>Memuat Kecamatan...</option>';
+      try {
+        const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${id}.json`);
+        const data = await res.json();
+        kecSelect.innerHTML = '<option value="" disabled selected>Pilih Kecamatan</option>';
+        data.forEach(d => {
+          kecSelect.innerHTML += `<option value="${d.name}" data-id="${d.id}">${d.name}</option>`;
+        });
+      } catch (e) {}
+    }
+
+    async function onKecamatanChanged() {
+      const kecSelect = document.getElementById('selectKecamatan');
+      const opt = kecSelect.options[kecSelect.selectedIndex];
+      if (!opt) return;
+      const id = opt.getAttribute('data-id');
+      const kelSelect = document.getElementById('selectKelurahan');
+      kelSelect.disabled = false;
+      kelSelect.innerHTML = '<option value="" disabled selected>Memuat Kelurahan...</option>';
+      try {
+        const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${id}.json`);
+        const data = await res.json();
+        kelSelect.innerHTML = '<option value="" disabled selected>Pilih Desa/Kelurahan</option>';
+        data.forEach(v => {
+          kelSelect.innerHTML += `<option value="${v.name}">${v.name}</option>`;
+        });
+      } catch (e) {}
+    }
+  </script>
+  <dialog id="ticketCustomerTypeDialog" oncancel="event.preventDefault()" aria-labelledby="ticketCustomerTypeTitle" class="w-[calc(100%-2rem)] max-w-sm rounded-2xl p-5 shadow-xl backdrop:bg-slate-900/60">
+    <form id="ticketCustomerTypeForm" onsubmit="saveTicketCustomerType(event)" class="space-y-3">
+      <h2 id="ticketCustomerTypeTitle" class="text-lg font-extrabold">Pilih Tipe Pelanggan</h2>
+      <p class="text-sm text-slate-600">Pilih yang paling sesuai dengan tujuan belanja kamu di Beauty Fest.</p>
+      <fieldset class="space-y-2">
+        <legend class="sr-only">Tipe Pelanggan</legend>
+        <div class="grid gap-2">
+          <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+            <input type="radio" name="ticketType" value="Pelanggan Umum" required class="mt-0.5 accent-rose-500">
+            <span class="text-xs text-slate-600"><strong class="block text-slate-800">Pelanggan Umum</strong>Belanja untuk kebutuhan pribadi</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+            <input type="radio" name="ticketType" value="Jastiper" required class="mt-0.5 accent-rose-500">
+            <span class="text-xs text-slate-600"><strong class="block text-slate-800">Jastiper</strong>Belanja berdasarkan titipan atau pesanan pelanggan</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-rose-100 p-3 cursor-pointer">
+            <input type="radio" name="ticketType" value="Reseller" required class="mt-0.5 accent-rose-500">
+            <span class="text-xs text-slate-600"><strong class="block text-slate-800">Reseller</strong>Belanja stok untuk dijual kembali</span>
+          </label>
+        </div>
+      </fieldset>
+      <p id="ticketCustomerTypeError" role="alert" class="text-sm text-rose-700"></p>
+      <div class="flex justify-end gap-2">
+        <button type="submit" class="min-h-11 rounded-xl bg-rose-600 px-3 font-bold text-white disabled:opacity-50">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
