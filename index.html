@@ -975,18 +975,24 @@
   <section id="pageSetting" class="hidden slide-up max-w-lg mx-auto w-full px-4 py-6 flex-grow">
     <form id="drawDateForm" onsubmit="saveDrawDates(event)" class="p-6 space-y-4 bg-white border border-rose-100 rounded-3xl shadow-sm">
       <h2 class="font-extrabold text-slate-800">Setting Undian</h2>
-      <p class="text-xs text-slate-600">Batasi kandidat berdasarkan tanggal daftar (WIB). Tanggal awal dan akhir ikut dihitung.</p>
+      <p class="text-xs text-slate-600">Batasi kandidat berdasarkan tanggal dan jam pendaftaran (WIB). Batas awal dan akhir ikut dihitung.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label class="text-xs font-bold text-slate-600">Tanggal awal
           <input id="drawDateStart" type="date" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
         </label>
+        <label class="text-xs font-bold text-slate-600">Jam mulai
+          <input id="drawTimeStart" type="time" value="00:00" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
+        </label>
         <label class="text-xs font-bold text-slate-600">Tanggal akhir
           <input id="drawDateEnd" type="date" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
+        </label>
+        <label class="text-xs font-bold text-slate-600">Jam akhir
+          <input id="drawTimeEnd" type="time" value="23:59" required class="block w-full h-10 mt-1 px-2 border border-rose-100 rounded-xl">
         </label>
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="submit" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold">Simpan Rentang</button>
-        <button type="button" onclick="saveDrawDates()" class="px-4 py-2 rounded-xl border border-rose-100 text-xs font-bold">Semua Tanggal</button>
+        <button type="button" onclick="saveDrawDates()" class="px-4 py-2 rounded-xl border border-rose-100 text-xs font-bold">Semua Tanggal & Jam</button>
       </div>
       <p id="drawDateStatus" aria-live="polite" class="text-xs font-semibold text-slate-600"></p>
       <a href="#undian" class="inline-block text-xs font-bold text-rose-600">Buka Lucky Draw</a>
@@ -1337,18 +1343,21 @@
 
     const drawDateStartKey = 'stk_draw_date_start';
     const drawDateEndKey = 'stk_draw_date_end';
-    const registrationDateFormatter = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
-    });
+    const drawTimeStartKey = 'stk_draw_time_start';
+    const drawTimeEndKey = 'stk_draw_time_end';
 
     function renderDrawDates() {
       const start = localStorage.getItem(drawDateStartKey) || '';
       const end = localStorage.getItem(drawDateEndKey) || '';
+      const startTime = localStorage.getItem(drawTimeStartKey) || '00:00';
+      const endTime = localStorage.getItem(drawTimeEndKey) || '23:59';
       document.getElementById('drawDateStart').value = start;
       document.getElementById('drawDateEnd').value = end;
+      document.getElementById('drawTimeStart').value = startTime;
+      document.getElementById('drawTimeEnd').value = endTime;
       document.getElementById('drawDateStatus').textContent = start && end
-        ? `Filter tanggal: ${start} sampai ${end} (WIB)`
-        : 'Filter tanggal: semua tanggal';
+        ? `Filter pendaftaran: ${start} ${startTime} sampai ${end} ${endTime} WIB`
+        : 'Filter pendaftaran: semua tanggal dan jam';
     }
 
     function saveDrawDates(event) {
@@ -1359,12 +1368,18 @@
       }
       const start = event ? document.getElementById('drawDateStart').value : '';
       const end = event ? document.getElementById('drawDateEnd').value : '';
-      if (event && (!start || !end || start > end)) {
-        showNotification('Rentang Tidak Valid', 'Tanggal akhir harus sama dengan atau setelah tanggal awal.', 'error');
+      const startTime = event ? (document.getElementById('drawTimeStart').value || '00:00') : '';
+      const endTime = event ? (document.getElementById('drawTimeEnd').value || '23:59') : '';
+      const startTimestamp = start && startTime ? Date.parse(`${start}T${startTime}:00+07:00`) : NaN;
+      const endTimestamp = end && endTime ? Date.parse(`${end}T${endTime}:59+07:00`) : NaN;
+      if (event && (!start || !end || !Number.isFinite(startTimestamp) || !Number.isFinite(endTimestamp) || startTimestamp > endTimestamp)) {
+        showNotification('Rentang Tidak Valid', 'Tanggal dan jam akhir harus sama dengan atau setelah tanggal dan jam awal.', 'error');
         return;
       }
       localStorage.setItem(drawDateStartKey, start);
       localStorage.setItem(drawDateEndKey, end);
+      localStorage.setItem(drawTimeStartKey, startTime);
+      localStorage.setItem(drawTimeEndKey, endTime);
       renderDrawDates();
       updateLuckyDrawStats();
     }
@@ -2532,6 +2547,10 @@
       const pool = [];
       const start = localStorage.getItem(drawDateStartKey);
       const end = localStorage.getItem(drawDateEndKey);
+      const startTime = localStorage.getItem(drawTimeStartKey) || '00:00';
+      const endTime = localStorage.getItem(drawTimeEndKey) || '23:59';
+      const startTimestamp = start && end ? Date.parse(`${start}T${startTime}:00+07:00`) : null;
+      const endTimestamp = start && end ? Date.parse(`${end}T${endTime}:59+07:00`) : null;
 
       allParticipants.forEach(p => {
         // Jangan sertakan jika nomor WhatsApp sudah pernah menang atau sudah pernah dinyatakan hangus
@@ -2539,9 +2558,8 @@
 
         if (start && end) {
           const registeredAt = Date.parse(p.created_at);
-          if (!Number.isFinite(registeredAt)) return;
-          const date = registrationDateFormatter.format(registeredAt);
-          if (date < start || date > end) return;
+          if (!Number.isFinite(registeredAt) || !Number.isFinite(startTimestamp) || !Number.isFinite(endTimestamp)) return;
+          if (registeredAt < startTimestamp || registeredAt > endTimestamp) return;
         }
 
         if (p.kode_undian) {
